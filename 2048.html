@@ -401,6 +401,10 @@
       let keepPlaying = false;
       let isOver = false;
       let nextTileId = 1;
+      let animTimer = null;
+      const tileEls = new Map();
+
+      const SLIDE_MS = 120;
 
       function createEmptyGrid() {
         return Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
@@ -408,6 +412,21 @@
 
       function cloneGrid(g) {
         return g.map(row => row.map(cell => (cell ? { ...cell } : null)));
+      }
+
+      function getLayout() {
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 10;
+        const layerSize = tileLayer.clientWidth;
+        const cellSize = (layerSize - gap * (SIZE - 1)) / SIZE;
+        return { gap, cellSize };
+      }
+
+      function posToPx(r, c, layout) {
+        const { gap, cellSize } = layout || getLayout();
+        return {
+          x: c * (cellSize + gap),
+          y: r * (cellSize + gap)
+        };
       }
 
       function getEmptyCells() {
@@ -422,15 +441,18 @@
 
       function addRandomTile() {
         const empty = getEmptyCells();
-        if (!empty.length) return false;
+        if (!empty.length) return null;
         const { r, c } = empty[Math.floor(Math.random() * empty.length)];
-        grid[r][c] = {
+        const tile = {
           id: nextTileId++,
           value: Math.random() < 0.9 ? 2 : 4,
+          r,
+          c,
           isNew: true,
           isMerged: false
         };
-        return true;
+        grid[r][c] = tile;
+        return tile;
       }
 
       function updateScores(delta) {
@@ -454,35 +476,45 @@
         return value <= 2048 ? 't-' + value : 't-super';
       }
 
-      function render() {
+      function createTileEl(tile, layout) {
+        const el = document.createElement('div');
+        el.className = 'tile';
+        el.style.zIndex = tile.isMerged ? '3' : '2';
+
+        const { x, y } = posToPx(tile.r, tile.c, layout);
+        el.style.transform = `translate(${x}px, ${y}px)`;
+
+        const inner = document.createElement('div');
+        inner.className = 'tile-inner ' + tileClass(tile.value);
+        inner.textContent = String(tile.value);
+        el.appendChild(inner);
+
+        if (tile.isNew) el.classList.add('tile-new');
+        if (tile.isMerged) el.classList.add('tile-merged');
+
+        tileLayer.appendChild(el);
+        tileEls.set(tile.id, el);
+        return el;
+      }
+
+      function renderInstant() {
+        if (animTimer) {
+          clearTimeout(animTimer);
+          animTimer = null;
+        }
         tileLayer.innerHTML = '';
-        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 10;
-        const layerSize = tileLayer.clientWidth;
-        const cellSize = (layerSize - gap * (SIZE - 1)) / SIZE;
+        tileEls.clear();
+        const layout = getLayout();
 
         for (let r = 0; r < SIZE; r++) {
           for (let c = 0; c < SIZE; c++) {
             const tile = grid[r][c];
             if (!tile) continue;
-
-            const el = document.createElement('div');
-            el.className = 'tile';
-            if (tile.isNew) el.classList.add('tile-new');
-            if (tile.isMerged) el.classList.add('tile-merged');
-
-            const x = c * (cellSize + gap);
-            const y = r * (cellSize + gap);
-            el.style.transform = `translate(${x}px, ${y}px)`;
-
-            const inner = document.createElement('div');
-            inner.className = 'tile-inner ' + tileClass(tile.value);
-            inner.textContent = String(tile.value);
-            el.appendChild(inner);
-
-            tileLayer.appendChild(el);
+            tile.r = r;
+            tile.c = c;
+            createTileEl(tile, layout);
           }
         }
-
         undoBtn.disabled = !prevState;
       }
 
@@ -520,40 +552,15 @@
         }
       }
 
-      function slideLine(line) {
-        const filtered = line.filter(Boolean);
-        const result = [];
-        let gained = 0;
-
-        for (let i = 0; i < filtered.length; i++) {
-          const curr = filtered[i];
-          const next = filtered[i + 1];
-          if (next && curr.value === next.value) {
-            const mergedVal = curr.value * 2;
-            result.push({
-              id: nextTileId++,
-              value: mergedVal,
-              isNew: false,
-              isMerged: true
-            });
-            gained += mergedVal;
-            i++;
-          } else {
-            result.push({
-              id: curr.id,
-              value: curr.value,
-              isNew: false,
-              isMerged: false
-            });
-          }
-        }
-
-        while (result.length < SIZE) result.push(null);
-        return { line: result, gained };
-      }
-
       function move(dir) {
         if (isOver || (won && !keepPlaying)) return;
+
+        // 若上一次滑動動畫尚未結束，先同步到最新狀態，避免快速連按錯位
+        if (animTimer) {
+          clearTimeout(animTimer);
+          animTimer = null;
+          renderInstant();
+        }
 
         const snapshot = {
           grid: cloneGrid(grid),
@@ -566,64 +573,136 @@
         clearFlags();
         let moved = false;
         let totalGained = 0;
+        const mergedVisuals = []; // { id, r, c } 舊方塊滑進目標格後移除
+        const newMergedTiles = []; // 合併後產生的新方塊
 
-        const getLine = (i) => {
-          const line = [];
-          for (let j = 0; j < SIZE; j++) {
-            if (dir === 'left') line.push(grid[i][j]);
-            if (dir === 'right') line.push(grid[i][SIZE - 1 - j]);
-            if (dir === 'up') line.push(grid[j][i]);
-            if (dir === 'down') line.push(grid[SIZE - 1 - j][i]);
-          }
-          return line;
-        };
-
-        const setLine = (i, line) => {
-          for (let j = 0; j < SIZE; j++) {
-            if (dir === 'left') grid[i][j] = line[j];
-            if (dir === 'right') grid[i][SIZE - 1 - j] = line[j];
-            if (dir === 'up') grid[j][i] = line[j];
-            if (dir === 'down') grid[SIZE - 1 - j][i] = line[j];
-          }
+        const getCoords = (i, j) => {
+          if (dir === 'left') return { r: i, c: j };
+          if (dir === 'right') return { r: i, c: SIZE - 1 - j };
+          if (dir === 'up') return { r: j, c: i };
+          return { r: SIZE - 1 - j, c: i };
         };
 
         for (let i = 0; i < SIZE; i++) {
-          const original = getLine(i);
-          const { line: next, gained } = slideLine(original);
-          totalGained += gained;
+          const original = [];
+          for (let j = 0; j < SIZE; j++) {
+            const { r, c } = getCoords(i, j);
+            original.push(grid[r][c]);
+          }
+
+          const filtered = original.filter(Boolean);
+          const next = [];
+
+          for (let k = 0; k < filtered.length; k++) {
+            const curr = filtered[k];
+            const partner = filtered[k + 1];
+            const target = getCoords(i, next.length);
+
+            if (partner && curr.value === partner.value) {
+              const mergedVal = curr.value * 2;
+              totalGained += mergedVal;
+
+              mergedVisuals.push({ id: curr.id, r: target.r, c: target.c });
+              mergedVisuals.push({ id: partner.id, r: target.r, c: target.c });
+
+              const mergedTile = {
+                id: nextTileId++,
+                value: mergedVal,
+                r: target.r,
+                c: target.c,
+                isNew: false,
+                isMerged: true
+              };
+              next.push(mergedTile);
+              newMergedTiles.push(mergedTile);
+              k++;
+              moved = true;
+            } else {
+              if (curr.r !== target.r || curr.c !== target.c) moved = true;
+              curr.r = target.r;
+              curr.c = target.c;
+              next.push(curr);
+            }
+          }
+
+          while (next.length < SIZE) next.push(null);
 
           for (let j = 0; j < SIZE; j++) {
-            const ov = original[j] ? original[j].value : 0;
-            const nv = next[j] ? next[j].value : 0;
-            if (ov !== nv) moved = true;
+            const { r, c } = getCoords(i, j);
+            grid[r][c] = next[j];
           }
-          setLine(i, next);
         }
 
         if (!moved) return;
 
         prevState = snapshot;
         score += totalGained;
-        addRandomTile();
+        const spawned = addRandomTile();
         updateScores(totalGained);
-        render();
+        undoBtn.disabled = !prevState;
 
-        if (!won && !keepPlaying) {
-          for (let r = 0; r < SIZE; r++) {
-            for (let c = 0; c < SIZE; c++) {
-              if (grid[r][c] && grid[r][c].value === 2048) {
-                won = true;
-                showOverlay('恭喜達成 2048！', '你可以繼續挑戰更高分', true);
-                return;
-              }
+        const layout = getLayout();
+
+        // 啟動 CSS transform 滑動動畫（讓現存方塊與即將合併的舊方塊都滑到目標格）
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const tile = grid[r][c];
+            if (!tile || tile.isNew || tile.isMerged) continue;
+            const el = tileEls.get(tile.id);
+            if (el) {
+              const { x, y } = posToPx(tile.r, tile.c, layout);
+              el.style.zIndex = '2';
+              el.style.transform = `translate(${x}px, ${y}px)`;
             }
           }
         }
 
-        if (!canMove()) {
-          isOver = true;
-          showOverlay('遊戲結束', `本次得分：${score} 分`, false);
+        for (const mv of mergedVisuals) {
+          const el = tileEls.get(mv.id);
+          if (el) {
+            const { x, y } = posToPx(mv.r, mv.c, layout);
+            el.style.zIndex = '1';
+            el.style.transform = `translate(${x}px, ${y}px)`;
+          }
         }
+
+        // 滑動結束後：移除舊的被合併方塊、彈出合併後數字方塊與新方塊
+        animTimer = setTimeout(() => {
+          animTimer = null;
+
+          for (const mv of mergedVisuals) {
+            const el = tileEls.get(mv.id);
+            if (el) {
+              el.remove();
+              tileEls.delete(mv.id);
+            }
+          }
+
+          for (const mt of newMergedTiles) {
+            createTileEl(mt, layout);
+          }
+
+          if (spawned) {
+            createTileEl(spawned, layout);
+          }
+
+          if (!won && !keepPlaying) {
+            for (let r = 0; r < SIZE; r++) {
+              for (let c = 0; c < SIZE; c++) {
+                if (grid[r][c] && grid[r][c].value === 2048) {
+                  won = true;
+                  showOverlay('恭喜達成 2048！', '你可以繼續挑戰更高分', true);
+                  return;
+                }
+              }
+            }
+          }
+
+          if (!canMove()) {
+            isOver = true;
+            showOverlay('遊戲結束', `本次得分：${score} 分`, false);
+          }
+        }, SLIDE_MS);
       }
 
       function startNewGame() {
@@ -637,7 +716,7 @@
         addRandomTile();
         addRandomTile();
         updateScores(0);
-        render();
+        renderInstant();
       }
 
       function undo() {
@@ -650,7 +729,7 @@
         prevState = null;
         hideOverlay();
         updateScores(0);
-        render();
+        renderInstant();
       }
 
       // 按鈕事件
@@ -662,13 +741,17 @@
         hideOverlay();
       });
 
-      // 鍵盤操作
+      // 電腦瀏覽器鍵盤操作（支援方向鍵與 W / A / S / D，並保留 keyCode 相容性）
       window.addEventListener('keydown', (e) => {
         const keyMap = {
           ArrowLeft: 'left',
           ArrowRight: 'right',
           ArrowUp: 'up',
           ArrowDown: 'down',
+          Left: 'left',
+          Right: 'right',
+          Up: 'up',
+          Down: 'down',
           a: 'left',
           A: 'left',
           d: 'right',
@@ -678,12 +761,18 @@
           s: 'down',
           S: 'down'
         };
-        const dir = keyMap[e.key];
+        const codeMap = {
+          37: 'left',
+          38: 'up',
+          39: 'right',
+          40: 'down'
+        };
+        const dir = keyMap[e.key] || codeMap[e.keyCode];
         if (dir) {
           e.preventDefault();
           move(dir);
         }
-      });
+      }, { passive: false });
 
       // 觸控滑動操作
       let touchStartX = 0;
@@ -713,7 +802,7 @@
         }
       }, { passive: true });
 
-      window.addEventListener('resize', render);
+      window.addEventListener('resize', renderInstant);
 
       startNewGame();
     })();
