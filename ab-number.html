@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>猜數字幾A幾B</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --a-bg: #064e3b;
+      --a-text: #34d399;
+      --b-bg: #78350f;
+      --b-text: #fbbf24;
+      --danger: #f43f5e;
+      --border: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-group .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--surface-2);
+    }
+
+    /* Difficulty & Stats bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .stats {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    /* History list */
+    .history-wrap {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 12px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .empty-state .big {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      border-radius: 12px;
+      padding: 10px 12px;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .round-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      width: 24px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .guess-digits {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-a {
+      background: var(--a-bg);
+      color: var(--a-text);
+    }
+
+    .badge-b {
+      background: var(--b-bg);
+      color: var(--b-text);
+    }
+
+    .badge-win {
+      background: #065f46;
+      color: #6ee7b7;
+    }
+
+    /* Current input slots */
+    .input-section {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .slots.shake {
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .slot {
+      width: 58px;
+      height: 62px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .slot.filled {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .slot.active {
+      border-color: #e2e8f0;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .message-bar {
+      text-align: center;
+      font-size: 13px;
+      min-height: 18px;
+      color: var(--muted);
+    }
+
+    .message-bar.error {
+      color: #fb7185;
+      font-weight: 600;
+    }
+
+    .message-bar.success {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    /* Memo row */
+    .memo-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .memo-chip {
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .memo-chip.excluded {
+      background: #0f172a;
+      color: #475569;
+      border-color: #1e293b;
+      text-decoration: line-through;
+    }
+
+    .memo-chip.confirmed {
+      background: var(--a-bg);
+      color: var(--a-text);
+      border-color: #059669;
+    }
+
+    /* Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .key {
+      height: 54px;
+      border: none;
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      transition: transform 0.06s ease, background 0.12s ease, opacity 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+      background: var(--surface-2);
+    }
+
+    .key.used {
+      opacity: 0.32;
+    }
+
+    .key.action-del {
+      font-size: 18px;
+      color: #fca5a5;
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .key.action-submit {
+      font-size: 18px;
+      font-weight: 800;
+      color: #082f49;
+      background: var(--accent);
+    }
+
+    .key.action-submit:disabled {
+      opacity: 0.4;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal .emoji {
+      font-size: 46px;
+      margin-bottom: 8px;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .answer-box {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      background: var(--bg);
+      color: var(--a-text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #082f49;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+      background: var(--accent-hover);
+    }
+
+    .rules-list {
+      text-align: left;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.7;
+      margin: 0 0 18px;
+      padding-left: 18px;
+    }
+
+    @media (max-height: 680px) {
+      .app { gap: 7px; padding: 8px 12px; }
+      .slot { width: 52px; height: 52px; font-size: 24px; }
+      .key { height: 46px; font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>猜數字幾A幾B</h1>
+        <div class="subtitle">不重複數字 · 找出正確位置</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnHelp" type="button">規則</button>
+        <button class="icon-btn" id="btnGiveUp" type="button">看答案</button>
+        <button class="icon-btn" id="btnRestart" type="button">重來</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="位數選擇">
+        <button type="button" data-len="3">3 位</button>
+        <button type="button" data-len="4" class="active">4 位</button>
+        <button type="button" data-len="5">5 位</button>
+      </div>
+      <div class="stats">
+        <span>次數 <strong id="statTries">0</strong></span>
+        <span>時間 <strong id="statTime">00:00</strong></span>
+      </div>
+    </div>
+
+    <div class="history-wrap" id="historyWrap">
+      <div class="empty-state" id="emptyState">
+        <div class="big">🎯</div>
+        請輸入 <strong id="hintLen">4</strong> 個不重複的數字<br>
+        <strong>A</strong> 代表數字與位置都對<br>
+        <strong>B</strong> 代表數字對但位置不對
+      </div>
+    </div>
+
+    <div class="input-section">
+      <div class="slots" id="slots"></div>
+      <div class="message-bar" id="messageBar">可點擊下方數字記號標記「排除／保留」</div>
+    </div>
+
+    <div class="memo-row" id="memoRow" aria-label="數字筆記"></div>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-num="1" type="button">1</button>
+      <button class="key" data-num="2" type="button">2</button>
+      <button class="key" data-num="3" type="button">3</button>
+      <button class="key" data-num="4" type="button">4</button>
+      <button class="key" data-num="5" type="button">5</button>
+      <button class="key" data-num="6" type="button">6</button>
+      <button class="key" data-num="7" type="button">7</button>
+      <button class="key" data-num="8" type="button">8</button>
+      <button class="key" data-num="9" type="button">9</button>
+      <button class="key action-del" data-action="del" type="button">刪除</button>
+      <button class="key" data-num="0" type="button">0</button>
+      <button class="key action-submit" data-action="submit" id="btnSubmit" type="button" disabled>送出</button>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal">
+      <div class="emoji" id="modalEmoji">🎉</div>
+      <h2 id="modalTitle">恭喜猜中！</h2>
+      <p id="modalDesc">你總共花了 0 次猜中答案</p>
+      <div class="answer-box" id="modalAnswer">1234</div>
+      <button class="primary-btn" id="btnPlayAgain" type="button">再玩一次</button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <div class="emoji">📖</div>
+      <h2>遊戲規則</h2>
+      <ul class="rules-list">
+        <li>系統會隨機產生一組<strong>不重複</strong>的數字（可選 3、4 或 5 位數）。</li>
+        <li><strong>A</strong>：數字正確，且<strong>位置也正確</strong>。</li>
+        <li><strong>B</strong>：數字正確，但<strong>位置不正確</strong>。</li>
+        <li>例如答案是 <code>1234</code>，你猜 <code>1356</code>，結果會是 <strong>1A 1B</strong>。</li>
+        <li>鍵盤上方的小數字列可以點選做筆記（預設 → 排除 → 確認）。</li>
+      </ul>
+      <button class="primary-btn" id="btnCloseHelp" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let digitLength = 4;
+      let secret = '';
+      let currentGuess = '';
+      let guesses = [];
+      let gameOver = false;
+      let timerId = null;
+      let elapsedSeconds = 0;
+      let memoState = {}; // 0: normal, 1: excluded, 2: confirmed
+
+      const historyWrap = document.getElementById('historyWrap');
+      const emptyState = document.getElementById('emptyState');
+      const hintLen = document.getElementById('hintLen');
+      const slotsEl = document.getElementById('slots');
+      const messageBar = document.getElementById('messageBar');
+      const statTries = document.getElementById('statTries');
+      const statTime = document.getElementById('statTime');
+      const memoRow = document.getElementById('memoRow');
+      const keypad = document.getElementById('keypad');
+      const btnSubmit = document.getElementById('btnSubmit');
+
+      const resultModal = document.getElementById('resultModal');
+      const modalEmoji = document.getElementById('modalEmoji');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalAnswer = document.getElementById('modalAnswer');
+
+      const helpModal = document.getElementById('helpModal');
+
+      function generateSecret(len) {
+        const pool = ['0','1','2','3','4','5','6','7','8','9'];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, len).join('');
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerId = setInterval(() => {
+          if (!gameOver) {
+            elapsedSeconds++;
+            statTime.textContent = formatTime(elapsedSeconds);
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function setMessage(text, type = '') {
+        messageBar.textContent = text;
+        messageBar.className = 'message-bar' + (type ? ' ' + type : '');
+      }
+
+      function renderSlots() {
+        slotsEl.innerHTML = '';
+        for (let i = 0; i < digitLength; i++) {
+          const div = document.createElement('div');
+          div.className = 'slot';
+          if (i < currentGuess.length) {
+            div.textContent = currentGuess[i];
+            div.classList.add('filled');
+          } else if (i === currentGuess.length && !gameOver) {
+            div.classList.add('active');
+          }
+          slotsEl.appendChild(div);
+        }
+        btnSubmit.disabled = gameOver || currentGuess.length !== digitLength;
+
+        keypad.querySelectorAll('.key[data-num]').forEach(btn => {
+          const n = btn.dataset.num;
+          btn.classList.toggle('used', currentGuess.includes(n));
+        });
+      }
+
+      function renderMemo() {
+        memoRow.innerHTML = '';
+        for (let i = 0; i <= 9; i++) {
+          const key = String(i);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'memo-chip';
+          chip.textContent = key;
+          const st = memoState[key] || 0;
+          if (st === 1) chip.classList.add('excluded');
+          if (st === 2) chip.classList.add('confirmed');
+          chip.addEventListener('click', () => {
+            memoState[key] = ((memoState[key] || 0) + 1) % 3;
+            renderMemo();
+          });
+          memoRow.appendChild(chip);
+        }
+      }
+
+      function renderHistory() {
+        historyWrap.querySelectorAll('.history-item').forEach(el => el.remove());
+        if (guesses.length === 0) {
+          emptyState.style.display = 'block';
+          hintLen.textContent = String(digitLength);
+          return;
+        }
+        emptyState.style.display = 'none';
+        guesses.slice().reverse().forEach((g, idx) => {
+          const round = guesses.length - idx;
+          const row = document.createElement('div');
+          row.className = 'history-item';
+
+          const isWin = g.a === digitLength;
+          row.innerHTML = `
+            <div class="history-left">
+              <span class="round-badge">#${round}</span>
+              <span class="guess-digits">${g.guess}</span>
+            </div>
+            <div class="result-badges">
+              ${isWin
+                ? `<span class="badge badge-win">🎉 ${g.a}A 賓果！</span>`
+                : `<span class="badge badge-a">${g.a}A</span><span class="badge badge-b">${g.b}B</span>`
+              }
+            </div>
+          `;
+          historyWrap.appendChild(row);
+        });
+        historyWrap.scrollTop = 0;
+      }
+
+      function shakeSlots() {
+        slotsEl.classList.remove('shake');
+        void slotsEl.offsetWidth;
+        slotsEl.classList.add('shake');
+      }
+
+      function inputDigit(d) {
+        if (gameOver) return;
+        if (currentGuess.includes(d)) {
+          shakeSlots();
+          setMessage(`數字 ${d} 已經輸入過囉！`, 'error');
+          return;
+        }
+        if (currentGuess.length >= digitLength) return;
+        currentGuess += d;
+        setMessage('可點擊上方數字記號標記「排除／保留」');
+        renderSlots();
+      }
+
+      function deleteDigit() {
+        if (gameOver || currentGuess.length === 0) return;
+        currentGuess = currentGuess.slice(0, -1);
+        setMessage('可點擊上方數字記號標記「排除／保留」');
+        renderSlots();
+      }
+
+      function evaluateGuess(guess, target) {
+        let a = 0;
+        let b = 0;
+        for (let i = 0; i < target.length; i++) {
+          if (guess[i] === target[i]) {
+            a++;
+          } else if (target.includes(guess[i])) {
+            b++;
+          }
+        }
+        return { a, b };
+      }
+
+      function submitGuess() {
+        if (gameOver) return;
+        if (currentGuess.length !== digitLength) {
+          shakeSlots();
+          setMessage(`請輸入完整的 ${digitLength} 位數字`, 'error');
+          return;
+        }
+        if (guesses.length === 0 && elapsedSeconds === 0) {
+          startTimer();
+        }
+        const { a, b } = evaluateGuess(currentGuess, secret);
+        guesses.push({ guess: currentGuess, a, b });
+        statTries.textContent = String(guesses.length);
+
+        const lastGuess = currentGuess;
+        currentGuess = '';
+        renderHistory();
+        renderSlots();
+
+        if (a === digitLength) {
+          gameOver = true;
+          stopTimer();
+          setMessage(`太強了！第 ${guesses.length} 次猜中！`, 'success');
+          showResult(true, `你用了 ${guesses.length} 次、耗時 ${formatTime(elapsedSeconds)} 猜中答案！`);
+        } else {
+          setMessage(`上次猜測 ${lastGuess} → ${a}A ${b}B`);
+        }
+      }
+
+      function showResult(isWin, desc) {
+        modalEmoji.textContent = isWin ? '🎉' : '👀';
+        modalTitle.textContent = isWin ? '恭喜猜中！' : '公布答案';
+        modalDesc.textContent = desc;
+        modalAnswer.textContent = secret;
+        resultModal.classList.add('open');
+      }
+
+      function resetGame() {
+        stopTimer();
+        secret = generateSecret(digitLength);
+        currentGuess = '';
+        guesses = [];
+        gameOver = false;
+        elapsedSeconds = 0;
+        memoState = {};
+        statTries.textContent = '0';
+        statTime.textContent = '00:00';
+        resultModal.classList.remove('open');
+        setMessage('可點擊上方數字記號標記「排除／保留」');
+        renderSlots();
+        renderMemo();
+        renderHistory();
+      }
+
+      // Events
+      keypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.num !== undefined) {
+          inputDigit(btn.dataset.num);
+        } else if (btn.dataset.action === 'del') {
+          deleteDigit();
+        } else if (btn.dataset.action === 'submit') {
+          submitGuess();
+        }
+      });
+
+      document.querySelectorAll('.seg button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newLen = Number(btn.dataset.len);
+          if (newLen === digitLength) return;
+          document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          digitLength = newLen;
+          resetGame();
+        });
+      });
+
+      document.getElementById('btnRestart').addEventListener('click', resetGame);
+      document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
+
+      document.getElementById('btnGiveUp').addEventListener('click', () => {
+        if (gameOver) return;
+        gameOver = true;
+        stopTimer();
+        showResult(false, `本次共猜了 ${guesses.length} 次，再接再厲！`);
+      });
+
+      document.getElementById('btnHelp').addEventListener('click', () => {
+        helpModal.classList.add('open');
+      });
+      document.getElementById('btnCloseHelp').addEventListener('click', () => {
+        helpModal.classList.remove('open');
+      });
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) helpModal.classList.remove('open');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (resultModal.classList.contains('open') || helpModal.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            helpModal.classList.remove('open');
+            resultModal.classList.remove('open');
+          }
+          return;
+        }
+        if (e.key >= '0' && e.key <= '9') {
+          inputDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          deleteDigit();
+        } else if (e.key === 'Enter') {
+          submitGuess();
+        }
+      });
+
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
