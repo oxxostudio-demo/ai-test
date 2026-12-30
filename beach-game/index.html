@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>陽光沙灘貼紙盒</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏖️</text></svg>">
+  <style>
+    :root {
+      --bg-top: #cfefff;
+      --bg-mid: #a6e3f7;
+      --bg-sand: #fbe5be;
+      --panel-bg: rgba(255, 253, 248, 0.92);
+      --panel-border: rgba(255, 255, 255, 0.96);
+      --accent: #0ea5a4;
+      --accent-hover: #0d8f8e;
+      --warm: #f97316;
+      --warm-soft: #fff2e2;
+      --soft-btn: #e8f8f8;
+      --danger: #e11d48;
+      --danger-soft: #ffe4ea;
+      --text: #134e5e;
+      --muted: #3c7785;
+      --shadow: 0 10px 28px rgba(15, 76, 92, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-sand) 100%);
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+      gap: 6px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-icon {
+      font-size: 24px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      min-width: 0;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .brand-text .count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--soft-btn);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.94);
+    }
+    .btn:disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #0ea5a4 0%, #0284c7 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(14, 165, 164, 0.28);
+    }
+    .btn.primary:hover {
+      filter: brightness(1.04);
+    }
+    .btn.warm {
+      background: var(--warm-soft);
+      color: #c2410c;
+    }
+    .btn.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Stage area */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 740px, 66dvh);
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0) 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .beach-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 14px 22px rgba(19, 78, 94, 0.20));
+    }
+
+    .sticker-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hint-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(19, 78, 94, 0.80);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+    .hint-badge.hidden {
+      display: none;
+    }
+
+    /* Placed sticker */
+    .placed {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: center center;
+      cursor: grab;
+      touch-action: none;
+    }
+    .placed:active {
+      cursor: grabbing;
+    }
+    .placed-inner {
+      width: 100%;
+      height: 100%;
+      background-image: url('./sprites.png');
+      background-size: 800% 800%;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 4px 5px rgba(20, 62, 74, 0.24));
+      pointer-events: none;
+    }
+    .placed.selected::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 2.5px dashed var(--warm);
+      border-radius: 14px;
+      background: rgba(249, 115, 22, 0.08);
+      pointer-events: none;
+    }
+
+    /* Selected item toolbar */
+    .item-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      background: rgba(255, 253, 248, 0.96);
+      border: 1.5px solid #fff;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(19, 78, 94, 0.24);
+      z-index: 9999;
+      white-space: nowrap;
+      max-width: 98%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .item-bar::-webkit-scrollbar { display: none; }
+    .item-bar.show {
+      display: flex;
+    }
+    .item-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: var(--soft-btn);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .item-btn:hover {
+      background: #d3f1f1;
+    }
+    .item-btn:active {
+      transform: scale(0.88);
+    }
+    .item-btn.warm {
+      background: var(--warm-soft);
+      color: #c2410c;
+    }
+    .item-btn.del {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .item-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(19, 78, 94, 0.14);
+      margin: 0 1px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom sticker tray */
+    .tray {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 7px 10px 8px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #edf7f7;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(14, 165, 164, 0.25);
+    }
+
+    .palette {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 2px 4px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .palette::-webkit-scrollbar {
+      height: 5px;
+    }
+    .palette::-webkit-scrollbar-thumb {
+      background: rgba(14, 165, 164, 0.28);
+      border-radius: 999px;
+    }
+
+    .sticker-card {
+      flex: 0 0 68px;
+      height: 74px;
+      border-radius: 14px;
+      background: #fffcf6;
+      border: 1.5px solid rgba(19, 78, 94, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      cursor: pointer;
+      scroll-snap-align: start;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .sticker-card:hover {
+      border-color: rgba(14, 165, 164, 0.45);
+      background: #f2fbfb;
+    }
+    .sticker-card:active {
+      transform: scale(0.92);
+    }
+    .sticker-thumb {
+      width: 48px;
+      height: 48px;
+      background-image: url('./sprites.png');
+      background-size: 800% 800%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    .sticker-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: rgba(19, 78, 94, 0.92);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10000;
+      white-space: nowrap;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 720px) {
+      .brand-text h1 { font-size: 18px; }
+      .sticker-card { flex: 0 0 76px; height: 82px; }
+      .sticker-thumb { width: 54px; height: 54px; }
+    }
+    @media (max-width: 460px) {
+      .btn-label { display: none; }
+      .btn { padding: 8px 10px; font-size: 15px; }
+      .item-btn { width: 34px; height: 34px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🏖️</span>
+        <div class="brand-text">
+          <h1>陽光沙灘貼紙盒</h1>
+          <div class="count" id="countText">已放置 0 個貼紙</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnUndo" title="復原上一步" disabled><span>↩</span><span class="btn-label">復原</span></button>
+        <button class="btn warm" id="btnRandom" title="隨機佈置沙灘"><span>🎲</span><span class="btn-label">隨機</span></button>
+        <button class="btn primary" id="btnSave" title="下載完成圖片"><span>📸</span><span class="btn-label">下載</span></button>
+        <button class="btn danger" id="btnClear" title="清空沙灘"><span>🗑</span><span class="btn-label">清空</span></button>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
+      <div class="stage" id="stage">
+        <img class="beach-bg" id="beachBg" src="./bg.png" alt="等距陽光沙灘盒子" draggable="false">
+        <div class="sticker-layer" id="stickerLayer"></div>
+        <div class="hint-badge" id="hintBadge">點選下方貼紙放到沙灘上，雙指可縮放旋轉</div>
+      </div>
+
+      <div class="item-bar" id="itemBar" role="toolbar" aria-label="貼紙編輯工具列">
+        <button class="item-btn" id="btnSmaller" title="縮小">－</button>
+        <button class="item-btn" id="btnBigger" title="放大">＋</button>
+        <span class="item-sep" aria-hidden="true"></span>
+        <button class="item-btn" id="btnRotL" title="向左旋轉">↺</button>
+        <button class="item-btn" id="btnRotR" title="向右旋轉">↻</button>
+        <button class="item-btn" id="btnFlip" title="左右反轉">⇄</button>
+        <span class="item-sep" aria-hidden="true"></span>
+        <button class="item-btn" id="btnUp" title="移到最上層">▲</button>
+        <button class="item-btn" id="btnDown" title="移到最下層">▼</button>
+        <button class="item-btn warm" id="btnDup" title="複製貼紙">⧉</button>
+        <button class="item-btn del" id="btnDel" title="刪除貼紙">✕</button>
+      </div>
+    </main>
+
+    <section class="tray">
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab active" data-cat="all" role="tab">全部 (64)</button>
+        <button class="tab" data-cat="relax" role="tab">傘椅野餐</button>
+        <button class="tab" data-cat="water" role="tab">戲水衝浪</button>
+        <button class="tab" data-cat="sand" role="tab">人物沙堡</button>
+        <button class="tab" data-cat="wear" role="tab">穿搭消暑</button>
+        <button class="tab" data-cat="ocean" role="tab">海洋生物</button>
+      </div>
+      <div class="palette" id="palette"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'beach_sticker_box_v1';
+      const GRID = 8;
+      const BASE_RATIO = 0.165; // Sticker base size relative to stage width
+      const MIN_SCALE = 0.35;
+      const MAX_SCALE = 2.6;
+
+      // 64 stickers mapped 1-to-1 to the 8x8 sprites.png grid
+      // zone: 'sand' | 'water' | 'sky'
+      const STICKERS = [
+        // Row 0
+        { id: 0,  name: '紅白陽傘', cat: 'relax', zone: 'sand' },
+        { id: 1,  name: '藍黃陽傘', cat: 'relax', zone: 'sand' },
+        { id: 2,  name: '藍白躺椅', cat: 'relax', zone: 'sand' },
+        { id: 3,  name: '粉黃海灘巾', cat: 'relax', zone: 'sand' },
+        { id: 4,  name: '彩虹陽傘', cat: 'relax', zone: 'sand' },
+        { id: 5,  name: '沙灘彩球', cat: 'water', zone: 'sand' },
+        { id: 6,  name: '紅橘飛盤', cat: 'water', zone: 'sand' },
+        { id: 7,  name: '沙灘排球', cat: 'water', zone: 'sand' },
+        // Row 1
+        { id: 8,  name: '藍白海灘巾', cat: 'relax', zone: 'sand' },
+        { id: 9,  name: '紅白躺椅', cat: 'relax', zone: 'sand' },
+        { id: 10, name: '揮手男孩', cat: 'sand',  zone: 'sand' },
+        { id: 11, name: '粉彩球',   cat: 'water', zone: 'sand' },
+        { id: 12, name: '紅沙桶組', cat: 'sand',  zone: 'sand' },
+        { id: 13, name: '藍沙桶',   cat: 'sand',  zone: 'sand' },
+        { id: 14, name: '藍旗沙堡', cat: 'sand',  zone: 'sand' },
+        { id: 15, name: '小沙堡',   cat: 'sand',  zone: 'sand' },
+        // Row 2
+        { id: 16, name: '紅鶴泳圈', cat: 'water', zone: 'water' },
+        { id: 17, name: '小鴨泳圈', cat: 'water', zone: 'water' },
+        { id: 18, name: '戲水男孩', cat: 'sand',  zone: 'water' },
+        { id: 19, name: '甜甜圈泳圈', cat: 'water', zone: 'water' },
+        { id: 20, name: '橘衝浪板', cat: 'water', zone: 'sand' },
+        { id: 21, name: '黃綠浪板', cat: 'water', zone: 'sand' },
+        { id: 22, name: '海浪浪板', cat: 'water', zone: 'water' },
+        { id: 23, name: '扶桑花浪板', cat: 'water', zone: 'sand' },
+        // Row 3
+        { id: 24, name: '冰塊冰桶', cat: 'relax', zone: 'sand' },
+        { id: 25, name: '紅色冰桶', cat: 'relax', zone: 'sand' },
+        { id: 26, name: '果汁女孩', cat: 'sand',  zone: 'sand' },
+        { id: 27, name: '野餐籃',   cat: 'relax', zone: 'sand' },
+        { id: 28, name: '美食野餐籃', cat: 'relax', zone: 'sand' },
+        { id: 29, name: '紫條拖鞋', cat: 'wear',  zone: 'sand' },
+        { id: 30, name: '紅旗沙堡', cat: 'sand',  zone: 'sand' },
+        { id: 31, name: '海灘提袋', cat: 'relax', zone: 'sand' },
+        // Row 4
+        { id: 32, name: '彩條拖鞋', cat: 'wear',  zone: 'sand' },
+        { id: 33, name: '墨鏡男孩', cat: 'sand',  zone: 'sand' },
+        { id: 34, name: '紅帶草帽', cat: 'wear',  zone: 'sand' },
+        { id: 35, name: '愛心墨鏡', cat: 'wear',  zone: 'sand' },
+        { id: 36, name: '寬簷草帽', cat: 'wear',  zone: 'sand' },
+        { id: 37, name: '蝴蝶結帽', cat: 'wear',  zone: 'sand' },
+        { id: 38, name: '圓框墨鏡', cat: 'wear',  zone: 'sand' },
+        { id: 39, name: '棒球帽',   cat: 'wear',  zone: 'sand' },
+        // Row 5
+        { id: 40, name: '雙管椰子', cat: 'wear',  zone: 'sand' },
+        { id: 41, name: '防曬乳',   cat: 'wear',  zone: 'sand' },
+        { id: 42, name: '小傘椰子汁', cat: 'wear', zone: 'sand' },
+        { id: 43, name: '防曬噴霧', cat: 'wear',  zone: 'sand' },
+        { id: 44, name: '熱帶果汁', cat: 'wear',  zone: 'sand' },
+        { id: 45, name: '霜淇淋',   cat: 'wear',  zone: 'sand' },
+        { id: 46, name: '水果冰棒', cat: 'wear',  zone: 'sand' },
+        { id: 47, name: '汽水罐',   cat: 'wear',  zone: 'sand' },
+        // Row 6
+        { id: 48, name: '彩色風箏', cat: 'water', zone: 'sky' },
+        { id: 49, name: '潛水鏡',   cat: 'water', zone: 'water' },
+        { id: 50, name: '小海龜',   cat: 'ocean', zone: 'water' },
+        { id: 51, name: '海星',     cat: 'ocean', zone: 'sand' },
+        { id: 52, name: '寄居蟹',   cat: 'ocean', zone: 'sand' },
+        { id: 53, name: '粉紅扇貝', cat: 'ocean', zone: 'sand' },
+        { id: 54, name: '大海螺',   cat: 'ocean', zone: 'sand' },
+        { id: 55, name: '小藍魚',   cat: 'ocean', zone: 'water' },
+        // Row 7
+        { id: 56, name: '紅螃蟹',   cat: 'ocean', zone: 'sand' },
+        { id: 57, name: '酷炫水槍', cat: 'water', zone: 'sand' },
+        { id: 58, name: '紅小鏟子', cat: 'sand',  zone: 'sand' },
+        { id: 59, name: '熱帶魚群', cat: 'ocean', zone: 'water' },
+        { id: 60, name: '裝沙藍桶', cat: 'sand',  zone: 'sand' },
+        { id: 61, name: '復古收音機', cat: 'relax', zone: 'sand' },
+        { id: 62, name: '迷你椰樹', cat: 'relax', zone: 'sand' },
+        { id: 63, name: '救生圈',   cat: 'water', zone: 'water' },
+      ];
+
+      const stage = document.getElementById('stage');
+      const stickerLayer = document.getElementById('stickerLayer');
+      const palette = document.getElementById('palette');
+      const tabs = document.getElementById('tabs');
+      const itemBar = document.getElementById('itemBar');
+      const countText = document.getElementById('countText');
+      const hintBadge = document.getElementById('hintBadge');
+      const toastEl = document.getElementById('toast');
+      const btnUndo = document.getElementById('btnUndo');
+
+      let items = []; // { uid, id, x, y, scale, flip, rot, z }
+      let history = [];
+      let selectedUid = null;
+      let currentCat = 'all';
+      let nextUid = 1;
+      let nextZ = 10;
+      let toastTimer = null;
+
+      // Multi-touch gesture tracking on stage
+      const activePointers = new Map();
+      let pinchState = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+      }
+
+      function spritePos(id) {
+        const col = id % GRID;
+        const row = Math.floor(id / GRID);
+        const px = (col * 100) / (GRID - 1);
+        const py = (row * 100) / (GRID - 1);
+        return `${px.toFixed(6)}% ${py.toFixed(6)}%`;
+      }
+
+      function getBaseSize() {
+        return Math.max(54, Math.round(stage.clientWidth * BASE_RATIO));
+      }
+
+      function pushHistory() {
+        history.push(JSON.stringify(items));
+        if (history.length > 25) history.shift();
+        btnUndo.disabled = history.length === 0;
+      }
+
+      function updateMeta() {
+        countText.textContent = `已放置 ${items.length} 個貼紙`;
+        hintBadge.classList.toggle('hidden', items.length > 0);
+        itemBar.classList.toggle('show', selectedUid !== null);
+        btnUndo.disabled = history.length === 0;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, nextUid, nextZ }));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            items = data.items.map(it => ({
+              uid: it.uid,
+              id: it.id,
+              x: it.x,
+              y: it.y,
+              scale: typeof it.scale === 'number' ? it.scale : 1,
+              flip: !!it.flip,
+              rot: typeof it.rot === 'number' ? it.rot : 0,
+              z: typeof it.z === 'number' ? it.z : 10,
+            }));
+            nextUid = data.nextUid || (Math.max(0, ...items.map(i => i.uid)) + 1);
+            nextZ = data.nextZ || (Math.max(10, ...items.map(i => i.z)) + 1);
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function randomSpawnForZone(zone) {
+        if (zone === 'sky') {
+          return {
+            x: 0.25 + Math.random() * 0.50,
+            y: 0.20 + Math.random() * 0.18,
+          };
+        }
+        if (zone === 'water') {
+          // Isometric ocean slope on left-center
+          const t = Math.random();
+          const u = Math.random();
+          return {
+            x: 0.24 + t * 0.28 + u * 0.10,
+            y: 0.65 - t * 0.12 + u * 0.08,
+          };
+        }
+        // Golden sandy beach on right-lower side
+        const t = Math.random();
+        const u = Math.random();
+        return {
+          x: 0.45 + t * 0.28 + u * 0.08,
+          y: 0.78 - t * 0.12 + u * 0.05,
+        };
+      }
+
+      function renderPalette() {
+        palette.innerHTML = '';
+        const list = currentCat === 'all'
+          ? STICKERS
+          : STICKERS.filter(s => s.cat === currentCat);
+
+        list.forEach(s => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'sticker-card';
+          card.setAttribute('aria-label', `加入 ${s.name}`);
+          card.innerHTML = `
+            <div class="sticker-thumb" style="background-position:${spritePos(s.id)}"></div>
+            <div class="sticker-name">${s.name}</div>
+          `;
+          card.addEventListener('click', () => {
+            pushHistory();
+            const pos = randomSpawnForZone(s.zone);
+            const defaultScale = s.id === 0 || s.id === 1 || s.id === 4 || s.id === 62 ? 1.15 : 0.95;
+            const item = addItem(s.id, pos.x, pos.y, defaultScale, false, 0);
+            selectItem(item.uid);
+            showToast(`已加入「${s.name}」`);
+          });
+          palette.appendChild(card);
+        });
+      }
+
+      function applyItemStyle(el, item) {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const base = getBaseSize();
+        const px = item.x * w - base / 2;
+        const py = item.y * h - base / 2;
+        const rot = item.rot || 0;
+        const sx = item.flip ? -item.scale : item.scale;
+        el.style.width = `${base}px`;
+        el.style.height = `${base}px`;
+        el.style.zIndex = item.z;
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${rot}deg) scale(${sx}, ${item.scale})`;
+      }
+
+      function renderAllItems() {
+        stickerLayer.innerHTML = '';
+        items.forEach(item => {
+          const el = document.createElement('div');
+          el.className = `placed${item.uid === selectedUid ? ' selected' : ''}`;
+          el.dataset.uid = String(item.uid);
+
+          const inner = document.createElement('div');
+          inner.className = 'placed-inner';
+          inner.style.backgroundPosition = spritePos(item.id);
+          el.appendChild(inner);
+
+          applyItemStyle(el, item);
+          bindDrag(el, item);
+          stickerLayer.appendChild(el);
+        });
+        updateMeta();
+      }
+
+      function addItem(id, x, y, scale = 1, flip = false, rot = 0) {
+        const item = {
+          uid: nextUid++,
+          id,
+          x: Math.max(0.08, Math.min(0.92, x)),
+          y: Math.max(0.08, Math.min(0.92, y)),
+          scale,
+          flip,
+          rot,
+          z: nextZ++,
+        };
+        items.push(item);
+        saveState();
+        renderAllItems();
+        return item;
+      }
+
+      function selectItem(uid) {
+        selectedUid = uid;
+        stickerLayer.querySelectorAll('.placed').forEach(el => {
+          el.classList.toggle('selected', Number(el.dataset.uid) === uid);
+        });
+        updateMeta();
+      }
+
+      function getSelected() {
+        return items.find(it => it.uid === selectedUid) || null;
+      }
+
+      function getSelectedEl() {
+        if (selectedUid === null) return null;
+        return stickerLayer.querySelector(`.placed[data-uid="${selectedUid}"]`);
+      }
+
+      function bindDrag(el, item) {
+        let dragging = false;
+        let moved = false;
+        let offsetX = 0;
+        let offsetY = 0;
+        let dragPointerId = null;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('#itemBar')) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          // If two fingers are down, switch to pinch-zoom/rotate gesture
+          if (activePointers.size === 2) {
+            dragging = false;
+            startPinchGesture();
+            e.stopPropagation();
+            return;
+          }
+
+          e.stopPropagation();
+          selectItem(item.uid);
+          dragging = true;
+          moved = false;
+          dragPointerId = e.pointerId;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          const rect = stage.getBoundingClientRect();
+          offsetX = (e.clientX - rect.left) - item.x * rect.width;
+          offsetY = (e.clientY - rect.top) - item.y * rect.height;
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (activePointers.has(e.pointerId)) {
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }
+          if (pinchState && activePointers.size >= 2) {
+            updatePinchGesture();
+            return;
+          }
+          if (!dragging || e.pointerId !== dragPointerId) return;
+          if (!moved) {
+            pushHistory();
+            moved = true;
+          }
+          const rect = stage.getBoundingClientRect();
+          item.x = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left - offsetX) / rect.width));
+          item.y = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top - offsetY) / rect.height));
+          applyItemStyle(el, item);
+        });
+
+        const endDrag = (e) => {
+          activePointers.delete(e.pointerId);
+          if (pinchState && activePointers.size < 2) {
+            endPinchGesture();
+          }
+          if (!dragging || e.pointerId !== dragPointerId) return;
+          dragging = false;
+          dragPointerId = null;
+          if (moved) saveState();
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      }
+
+      // Two-finger pinch-to-scale & twist-to-rotate on selected sticker
+      function getTwoPointers() {
+        const pts = Array.from(activePointers.values());
+        return [pts[0], pts[1]];
+      }
+
+      function startPinchGesture() {
+        const it = getSelected();
+        if (!it || activePointers.size < 2) return;
+        const [p1, p2] = getTwoPointers();
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+        pushHistory();
+        pinchState = {
+          uid: it.uid,
+          startDist: Math.max(10, dist),
+          startAngle: angle,
+          startScale: it.scale,
+          startRot: it.rot || 0,
+        };
+      }
+
+      function updatePinchGesture() {
+        if (!pinchState || activePointers.size < 2) return;
+        const it = items.find(i => i.uid === pinchState.uid);
+        if (!it) return;
+        const [p1, p2] = getTwoPointers();
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+        const factor = dist / pinchState.startDist;
+        it.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(pinchState.startScale * factor).toFixed(2)));
+        it.rot = Math.round(pinchState.startRot + (angle - pinchState.startAngle));
+        const el = getSelectedEl();
+        if (el) applyItemStyle(el, it);
+      }
+
+      function endPinchGesture() {
+        if (!pinchState) return;
+        pinchState = null;
+        saveState();
+      }
+
+      itemBar.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+
+      const stageWrap = document.getElementById('stageWrap');
+      stageWrap.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#itemBar') || e.target.closest('.placed')) return;
+        if (e.target === stageWrap && selectedUid !== null) {
+          selectItem(null);
+        }
+      });
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#itemBar')) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2 && selectedUid !== null) {
+          startPinchGesture();
+          return;
+        }
+        if (selectedUid !== null) selectItem(null);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinchState && activePointers.size >= 2) {
+          updatePinchGesture();
+        }
+      });
+
+      const clearStagePointer = (e) => {
+        activePointers.delete(e.pointerId);
+        if (pinchState && activePointers.size < 2) {
+          endPinchGesture();
+        }
+      };
+      stage.addEventListener('pointerup', clearStagePointer);
+      stage.addEventListener('pointercancel', clearStagePointer);
+
+      // Mouse wheel to scale selected sticker on desktop
+      stage.addEventListener('wheel', (e) => {
+        const it = getSelected();
+        if (!it) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        it.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(it.scale + delta).toFixed(2)));
+        const el = getSelectedEl();
+        if (el) applyItemStyle(el, it);
+        saveState();
+      }, { passive: false });
+
+      // Keyboard shortcuts for desktop precision
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          doUndo();
+          return;
+        }
+        const it = getSelected();
+        if (!it) return;
+        const step = e.shiftKey ? 0.03 : 0.01;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); it.x = Math.max(0.05, it.x - step); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); it.x = Math.min(0.95, it.x + step); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); it.y = Math.max(0.05, it.y - step); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); it.y = Math.min(0.95, it.y + step); }
+        else if (e.key === '+' || e.key === '=') { e.preventDefault(); it.scale = Math.min(MAX_SCALE, +(it.scale + 0.15).toFixed(2)); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); it.scale = Math.max(MIN_SCALE, +(it.scale - 0.15).toFixed(2)); }
+        else if (e.key.toLowerCase() === 'q') { e.preventDefault(); it.rot = ((it.rot || 0) - 15) % 360; }
+        else if (e.key.toLowerCase() === 'e') { e.preventDefault(); it.rot = ((it.rot || 0) + 15) % 360; }
+        else if (e.key.toLowerCase() === 'f') { e.preventDefault(); it.flip = !it.flip; }
+        else if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          pushHistory();
+          items = items.filter(i => i.uid !== selectedUid);
+          selectedUid = null;
+          saveState();
+          renderAllItems();
+          showToast('已移除貼紙');
+          return;
+        } else {
+          return;
+        }
+        const el = getSelectedEl();
+        if (el) applyItemStyle(el, it);
+        saveState();
+      });
+
+      tabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab');
+        if (!btn) return;
+        currentCat = btn.dataset.cat;
+        tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
+        renderPalette();
+        palette.scrollTo({ left: 0, behavior: 'smooth' });
+      });
+
+      // Item toolbar controls
+      function mutateSelected(fn, msg) {
+        const it = getSelected();
+        if (!it) return;
+        pushHistory();
+        fn(it);
+        const el = getSelectedEl();
+        if (el) applyItemStyle(el, it);
+        saveState();
+        if (msg) showToast(msg);
+      }
+
+      document.getElementById('btnSmaller').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          it.scale = Math.max(MIN_SCALE, +(it.scale - 0.15).toFixed(2));
+        });
+      });
+
+      document.getElementById('btnBigger').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          it.scale = Math.min(MAX_SCALE, +(it.scale + 0.15).toFixed(2));
+        });
+      });
+
+      document.getElementById('btnRotL').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          it.rot = ((it.rot || 0) - 15) % 360;
+        });
+      });
+
+      document.getElementById('btnRotR').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          it.rot = ((it.rot || 0) + 15) % 360;
+        });
+      });
+
+      document.getElementById('btnFlip').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          it.flip = !it.flip;
+        });
+      });
+
+      document.getElementById('btnUp').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          it.z = nextZ++;
+        }, '已移到最上層');
+      });
+
+      document.getElementById('btnDown').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mutateSelected(it => {
+          const minZ = Math.min(...items.map(i => i.z));
+          it.z = minZ - 1;
+        }, '已移到最下層');
+      });
+
+      document.getElementById('btnDup').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        pushHistory();
+        const copy = addItem(
+          it.id,
+          Math.min(0.92, it.x + 0.05),
+          Math.min(0.92, it.y + 0.04),
+          it.scale,
+          it.flip,
+          it.rot
+        );
+        selectItem(copy.uid);
+        showToast('已複製貼紙');
+      });
+
+      document.getElementById('btnDel').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectedUid === null) return;
+        pushHistory();
+        items = items.filter(i => i.uid !== selectedUid);
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+        showToast('已移除貼紙');
+      });
+
+      function doUndo() {
+        if (history.length === 0) return;
+        const prev = JSON.parse(history.pop());
+        items = prev;
+        if (!items.some(i => i.uid === selectedUid)) {
+          selectedUid = null;
+        }
+        saveState();
+        renderAllItems();
+        showToast('已復原上一步');
+      }
+
+      btnUndo.addEventListener('click', doUndo);
+
+      // Curated sunny beach starter diorama
+      function populateStarter() {
+        items = [];
+        const presets = [
+          { id: 48, x: 0.28, y: 0.27, s: 0.90, f: false, r: -10 }, // 彩色風箏 in sky
+          { id: 16, x: 0.34, y: 0.62, s: 0.92, f: false, r: 0 },   // 紅鶴泳圈 in ocean
+          { id: 18, x: 0.49, y: 0.56, s: 0.86, f: false, r: 0 },   // 戲水男孩 in ocean
+          { id: 50, x: 0.23, y: 0.67, s: 0.72, f: false, r: 10 },  // 小海龜 in ocean
+          { id: 62, x: 0.79, y: 0.62, s: 1.10, f: false, r: 0 },   // 迷你椰樹 on sand
+          { id: 0,  x: 0.68, y: 0.66, s: 1.18, f: false, r: 0 },   // 紅白陽傘 on sand
+          { id: 2,  x: 0.74, y: 0.72, s: 0.95, f: false, r: 0 },   // 藍白躺椅 on sand
+          { id: 14, x: 0.52, y: 0.76, s: 0.95, f: false, r: 0 },   // 藍旗沙堡 on sand
+          { id: 56, x: 0.43, y: 0.79, s: 0.65, f: false, r: 0 },   // 紅螃蟹 near shore
+          { id: 42, x: 0.62, y: 0.79, s: 0.68, f: false, r: 0 },   // 小傘椰子汁 on sand
+        ];
+        presets.forEach(p => {
+          items.push({
+            uid: nextUid++,
+            id: p.id,
+            x: p.x,
+            y: p.y,
+            scale: p.s,
+            flip: p.f,
+            rot: p.r,
+            z: nextZ++,
+          });
+        });
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+      }
+
+      document.getElementById('btnRandom').addEventListener('click', () => {
+        pushHistory();
+        items = [];
+        const waterPool = STICKERS.filter(s => s.zone === 'water').sort(() => Math.random() - 0.5).slice(0, 3);
+        const sandPool = STICKERS.filter(s => s.zone === 'sand').sort(() => Math.random() - 0.5).slice(0, 6);
+        const picked = [...waterPool, ...sandPool];
+        if (Math.random() > 0.35) {
+          picked.push(STICKERS[48]); // Kite in sky
+        }
+
+        picked.forEach(s => {
+          const pos = randomSpawnForZone(s.zone);
+          const isBig = s.id === 0 || s.id === 1 || s.id === 4 || s.id === 62;
+          items.push({
+            uid: nextUid++,
+            id: s.id,
+            x: pos.x,
+            y: pos.y,
+            scale: isBig ? 1.05 + Math.random() * 0.2 : 0.72 + Math.random() * 0.35,
+            flip: Math.random() > 0.5,
+            rot: s.zone === 'sky' ? Math.round((Math.random() - 0.5) * 24) : 0,
+            z: nextZ++,
+          });
+        });
+
+        // Sort by y so closer stickers naturally layer in front
+        items.sort((a, b) => a.y - b.y).forEach((it, idx) => {
+          it.z = 10 + idx;
+        });
+        nextZ = 10 + items.length + 1;
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+        showToast(`已隨機佈置 ${items.length} 個沙灘物件！`);
+      });
+
+      document.getElementById('btnClear').addEventListener('click', () => {
+        if (items.length === 0) return;
+        if (!confirm('確定要清空沙灘盒子裡的所有貼紙嗎？')) return;
+        pushHistory();
+        items = [];
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+        showToast('沙灘盒子已清空');
+      });
+
+      // Download high-resolution PNG of the beach diorama + stickers
+      document.getElementById('btnSave').addEventListener('click', async () => {
+        try {
+          const size = 1200;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Matching sunny sky-to-sand backdrop
+          const grad = ctx.createLinearGradient(0, 0, 0, size);
+          grad.addColorStop(0, '#cfefff');
+          grad.addColorStop(0.55, '#a6e3f7');
+          grad.addColorStop(1, '#fbe5be');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          const loadImg = (src) => new Promise((res, rej) => {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.onerror = rej;
+            img.src = src;
+          });
+
+          const [bgImg, spriteImg] = await Promise.all([
+            loadImg('./bg.png'),
+            loadImg('./sprites.png'),
+          ]);
+
+          // Soft ambient shadow under the isometric beach box
+          ctx.save();
+          ctx.shadowColor = 'rgba(19, 78, 94, 0.22)';
+          ctx.shadowBlur = 28;
+          ctx.shadowOffsetY = 16;
+          ctx.drawImage(bgImg, 0, 0, size, size);
+          ctx.restore();
+
+          const cellW = spriteImg.naturalWidth / GRID;
+          const cellH = spriteImg.naturalHeight / GRID;
+          const baseStickerSize = size * BASE_RATIO;
+
+          const sorted = [...items].sort((a, b) => a.z - b.z);
+          sorted.forEach(it => {
+            const col = it.id % GRID;
+            const row = Math.floor(it.id / GRID);
+            const drawSize = baseStickerSize * it.scale;
+            ctx.save();
+            ctx.translate(it.x * size, it.y * size);
+            if (it.rot) ctx.rotate((it.rot * Math.PI) / 180);
+            if (it.flip) ctx.scale(-1, 1);
+            ctx.shadowColor = 'rgba(20, 62, 74, 0.24)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 5;
+            ctx.drawImage(
+              spriteImg,
+              col * cellW, row * cellH, cellW, cellH,
+              -drawSize / 2, -drawSize / 2, drawSize, drawSize
+            );
+            ctx.restore();
+          });
+
+          const filename = 'my-beach-box.png';
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                showToast('圖片匯出失敗，請稍後再試');
+                return;
+              }
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.download = filename;
+              link.href = url;
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 4000);
+              showToast('已下載完成圖片！');
+            }, 'image/png');
+          } else {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('已下載完成圖片！');
+          }
+        } catch (err) {
+          showToast('下載失敗，請稍後再試');
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        stickerLayer.querySelectorAll('.placed').forEach(el => {
+          const it = items.find(i => i.uid === Number(el.dataset.uid));
+          if (it) applyItemStyle(el, it);
+        });
+      });
+
+      renderPalette();
+      if (!loadState()) {
+        populateStarter();
+      } else {
+        renderAllItems();
+      }
+    })();
+  </script>
+</body>
+</html>
