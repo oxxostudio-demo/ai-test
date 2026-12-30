@@ -24,13 +24,9 @@ description: 當使用者要求製作網頁小遊戲或更新遊戲時觸發。�
 ## 4. 自動推送至 gh-pages 流程
 1. 程式碼完成後，先在本地檢查無語法錯誤。
 2. 讀取環境變數 `GITHUB_TOKEN`（已透過 Network Secret 代理設定連向 `github.com` 與 `api.github.com`），**絕對不要將 Token 寫入任何程式碼、設定檔或提交紀錄中**。
-3. 設定 Git 提交者為獨立小號身分：
-   - `git config user.name "oxxostudio-demo"`
-   - `git config user.email "oxxostudio-demo@users.noreply.github.com"`
+3. **禁止修改全域 Git 設定**（不要執行 `git config --global`），改在 commit 時覆寫為 Agent 專屬身分，以便與人類開發者區隔。
 4. 先確認並切換至 `gh-pages` 分支（`git checkout -B gh-pages`），若遠端已有其他遊戲資料夾，務必先 `git pull origin gh-pages --rebase` 拉取最新內容，避免覆蓋之前做好的遊戲。
-5. 僅加入本次新增/修改的 `<網頁名稱>/` 資料夾並提交（commit message 格式：`feat: add <網頁名稱> mini game`）。
-6. 執行 `git push origin gh-pages`。
-
-## 5. 完工回報
-- 確認推送成功後，立即發送通知給使用者。
-- 回報內容必須附上可直接點擊試玩的 GitHub Pages 公開網址：`https://oxxostudio-demo.github.io/ai-test/<網頁名稱>/`（並提醒 GitHub Pages 約需 30～60 秒生效）。
+5. 僅加入本次新增/修改的 `<網頁名稱>/` 資料夾（`git add <網頁名稱>/`），並使用以下指令提交：
+   ```bash
+   git -c user.name="Antigravity Agent" -c user.email="antigravity-agent@users.noreply.github.com" commit -m "[antigravity] feat: add <網頁名稱> mini game"
+   ```
