@@ -962,8 +962,9 @@
       targetX: Math.max(W - 190, W * 0.74),
       y: H / 2,
       r: 86,
-      hp: def.hp,
-      maxHp: def.hp,
+      hp: Math.round(def.hp * 3.2),
+      maxHp: Math.round(def.hp * 3.2),
+      def: Math.min(0.55, 0.28 + state.stageIdx * 0.025),
       fireCd: 1.2,
       movePhase: 0,
       spiralAngle: 0
@@ -1102,10 +1103,7 @@
     if (r < 0.14) state.pickups.push({ x, y, type: 'ult', vx: -95, r: 13 });
     else if (r < 0.24) state.pickups.push({ x, y, type: 'hp', vx: -95, r: 13 });
     else if (r < 0.31) {
-      const lockedW = WEAPONS.filter(w => !state.unlockedWeapons.includes(w.id));
-      const pick = lockedW.length ? lockedW[Math.floor(Math.random() * lockedW.length)].id : null;
-      if (pick) state.pickups.push({ x, y, type: 'weapon', weaponId: pick, vx: -95, r: 14 });
-      else state.pickups.push({ x, y, type: 'ult', vx: -95, r: 13 });
+      state.pickups.push({ x, y, type: 'power', vx: -95, r: 14 });
     }
   }
 
@@ -1123,8 +1121,10 @@
 
   function damageBoss(dmg) {
     if (!state.boss) return;
-    state.boss.hp -= dmg;
-    state.ultCharge = Math.min(100, state.ultCharge + 0.55);
+    const def = state.boss.def || 0;
+    const effectiveDmg = Math.max(1, dmg * (1 - def));
+    state.boss.hp -= effectiveDmg;
+    state.ultCharge = Math.min(100, state.ultCharge + 0.45);
     if (state.boss.hp <= 0) {
       const bx = state.boss.x, by = state.boss.y;
       spawnParticles(bx, by, '#f43f5e', 34, 300);
@@ -1157,12 +1157,6 @@
       const dropped = lockedShips[0];
       state.unlockedShips.push(dropped.id);
       state.lastDrops.push(`新戰機掉落：${dropped.name}`);
-    }
-    const lockedWeapons = WEAPONS.filter(w => !state.unlockedWeapons.includes(w.id));
-    if (lockedWeapons.length > 0 && Math.random() < 0.55) {
-      const wp = lockedWeapons[0];
-      state.unlockedWeapons.push(wp.id);
-      state.lastDrops.push(`新武器掉落：${wp.name}`);
     }
 
     if (state.stageIdx + 1 >= STAGES.length) {
@@ -1482,13 +1476,10 @@
         } else if (p.type === 'hp') {
           state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.28));
           addFloatText(p.x, p.y, 'HP +28%', '#34d399', 12);
-        } else if (p.type === 'weapon' && p.weaponId) {
-          if (!state.unlockedWeapons.includes(p.weaponId)) {
-            state.unlockedWeapons.push(p.weaponId);
-            const wp = WEAPONS.find(w => w.id === p.weaponId);
-            state.selectedWeapon = p.weaponId;
-            addFloatText(p.x, p.y, `獲得武器：${wp.name}`, '#facc15', 13);
-          }
+        } else if (p.type === 'power' || p.type === 'weapon') {
+          addExp(30);
+          state.ultCharge = Math.min(100, state.ultCharge + 18);
+          addFloatText(p.x, p.y, '火力強化 EXP+30!', '#facc15', 13);
         }
         state.pickups.splice(i, 1);
         continue;
