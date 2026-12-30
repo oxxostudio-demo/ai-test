@@ -654,7 +654,12 @@
         el.addEventListener('pointercancel', endDrag);
       }
 
-      stage.addEventListener('pointerdown', () => {
+      itemBar.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#itemBar')) return;
         if (selectedUid !== null) selectItem(null);
       });
 
