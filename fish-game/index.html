@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>海底世界貼紙屋</title>
+  <style>
+    :root {
+      --bg-top: #e0f7ff;
+      --bg-mid: #a7e3f5;
+      --bg-bot: #4eaed1;
+      --panel-bg: rgba(255, 255, 255, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.95);
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --danger: #e11d48;
+      --text: #0f3b52;
+      --shadow: 0 10px 28px rgba(8, 72, 108, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+
+    /* Ambient floating bubbles */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(255,255,255,0.2));
+      border: 1px solid rgba(255,255,255,0.55);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-110vh) translateX(18px); opacity: 0; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 10px);
+      gap: 8px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .brand-text .count {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2c6d8c;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: #e6f6fc;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .btn:active {
+      transform: scale(0.94);
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn.danger {
+      background: #ffe4ea;
+      color: var(--danger);
+    }
+    .btn.active {
+      background: #0ea5e9;
+      color: #fff;
+    }
+
+    /* Stage area */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 580px, 60vh);
+      aspect-ratio: 1 / 1;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 70%, rgba(255,255,255,0) 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .aquarium-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 18px 26px rgba(6, 62, 92, 0.24));
+    }
+
+    .sticker-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hint-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 59, 82, 0.72);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+    .hint-badge.hidden {
+      opacity: 0;
+    }
+
+    /* Placed sticker */
+    .placed {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 84px;
+      height: 84px;
+      transform-origin: center center;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform;
+    }
+    .placed:active {
+      cursor: grabbing;
+    }
+    .placed-inner {
+      width: 100%;
+      height: 100%;
+      background-image: url('./fish.png');
+      background-size: 600% 600%;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 6px 8px rgba(4, 48, 72, 0.28));
+      transition: filter 0.15s ease;
+    }
+    .placed.selected::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 2.5px dashed #0284c7;
+      border-radius: 16px;
+      background: rgba(14, 165, 233, 0.08);
+      pointer-events: none;
+    }
+    .placed.selected .placed-inner {
+      filter: drop-shadow(0 8px 12px rgba(2, 132, 199, 0.4));
+    }
+
+    /* Gentle animations */
+    .anim-on .placed.swim .placed-inner {
+      animation: swimFloat var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite;
+    }
+    .anim-on .placed.sway .placed-inner {
+      animation: gentleSway var(--dur, 3.8s) ease-in-out var(--delay, 0s) infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes swimFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    /* Selected item toolbar */
+    .item-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #fff;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(8, 72, 108, 0.22);
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .item-bar.show {
+      display: flex;
+    }
+    .item-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: #e6f6fc;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .item-btn:active {
+      transform: scale(0.9);
+    }
+    .item-btn.del {
+      background: #ffe4ea;
+      color: var(--danger);
+    }
+
+    /* Bottom sticker tray */
+    .tray {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px 10px 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #e7f6fc;
+      color: #21607d;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .palette {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 2px 6px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .palette::-webkit-scrollbar {
+      height: 5px;
+    }
+    .palette::-webkit-scrollbar-thumb {
+      background: rgba(2, 132, 199, 0.25);
+      border-radius: 999px;
+    }
+
+    .sticker-card {
+      flex: 0 0 68px;
+      height: 76px;
+      border-radius: 16px;
+      background: #f5fcff;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      scroll-snap-align: start;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+    .sticker-card:hover {
+      border-color: #7dd3fc;
+      background: #eefaff;
+    }
+    .sticker-card:active {
+      transform: scale(0.92);
+    }
+    .sticker-thumb {
+      width: 50px;
+      height: 50px;
+      background-image: url('./fish.png');
+      background-size: 600% 600%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    .sticker-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #215772;
+      margin-top: 2px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 59, 82, 0.9);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Desktop enhancements */
+    @media (min-width: 720px) {
+      .brand-text h1 { font-size: 19px; }
+      .btn { padding: 9px 14px; font-size: 14px; }
+      .sticker-card { flex: 0 0 76px; height: 84px; }
+      .sticker-thumb { width: 56px; height: 56px; }
+    }
+    @media (max-width: 420px) {
+      .btn-label { display: none; }
+      .btn { padding: 8px 10px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-bubbles" id="bgBubbles"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🐠</span>
+        <div class="brand-text">
+          <h1>海底世界貼紙屋</h1>
+          <div class="count" id="countText">已放置 0 隻</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnRandom" title="隨機佈置"><span>🎲</span><span class="btn-label">隨機</span></button>
+        <button class="btn active" id="btnAnim" title="游動動畫"><span>✨</span><span class="btn-label">動畫</span></button>
+        <button class="btn primary" id="btnSave" title="下載圖片"><span>📸</span><span class="btn-label">儲存</span></button>
+        <button class="btn danger" id="btnClear" title="清空"><span>🗑</span><span class="btn-label">清空</span></button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="stage anim-on" id="stage">
+        <img class="aquarium-bg" id="aquariumBg" src="./bg.png" alt="等距海底世界水族箱" draggable="false">
+        <div class="sticker-layer" id="stickerLayer"></div>
+        <div class="hint-badge" id="hintBadge">點選下方生物放入水族箱 🫧</div>
+
+        <div class="item-bar" id="itemBar">
+          <button class="item-btn" id="btnSmaller" title="縮小">－</button>
+          <button class="item-btn" id="btnBigger" title="放大">＋</button>
+          <button class="item-btn" id="btnFlip" title="左右翻轉">⇄</button>
+          <button class="item-btn" id="btnUp" title="移到上層">▲</button>
+          <button class="item-btn" id="btnDown" title="移到下層">▼</button>
+          <button class="item-btn del" id="btnDel" title="刪除">✕</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="tray">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="all">全部 (36)</button>
+        <button class="tab" data-cat="fish">魚類</button>
+        <button class="tab" data-cat="soft">水母與萌獸</button>
+        <button class="tab" data-cat="shell">蝦蟹貝螺</button>
+        <button class="tab" data-cat="plant">珊瑚海草</button>
+      </div>
+      <div class="palette" id="palette"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fish_sticker_game_v1';
+      const GRID = 6;
+
+      // 6x6 sprite definitions matching fish.png row-by-row
+      const CREATURES = [
+        // Row 0
+        { id: 0,  name: '小丑魚', cat: 'fish',  anim: 'swim' },
+        { id: 1,  name: '藍倒吊', cat: 'fish',  anim: 'swim' },
+        { id: 2,  name: '河豚',   cat: 'fish',  anim: 'swim' },
+        { id: 3,  name: '海馬',   cat: 'fish',  anim: 'swim' },
+        { id: 4,  name: '海星',   cat: 'shell', anim: 'sway' },
+        { id: 5,  name: '螃蟹',   cat: 'shell', anim: 'sway' },
+        // Row 1
+        { id: 6,  name: '章魚',   cat: 'soft',  anim: 'swim' },
+        { id: 7,  name: '烏賊',   cat: 'soft',  anim: 'swim' },
+        { id: 8,  name: '水母',   cat: 'soft',  anim: 'swim' },
+        { id: 9,  name: '海龜',   cat: 'soft',  anim: 'swim' },
+        { id: 10, name: '魟魚',   cat: 'fish',  anim: 'swim' },
+        { id: 11, name: '龍蝦',   cat: 'shell', anim: 'sway' },
+        // Row 2
+        { id: 12, name: '寄居蟹', cat: 'shell', anim: 'sway' },
+        { id: 13, name: '海蝸牛', cat: 'shell', anim: 'sway' },
+        { id: 14, name: '珍珠貝', cat: 'shell', anim: 'sway' },
+        { id: 15, name: '鮮蝦',   cat: 'shell', anim: 'swim' },
+        { id: 16, name: '花園鰻', cat: 'fish',  anim: 'sway' },
+        { id: 17, name: '燈籠魚', cat: 'fish',  anim: 'swim' },
+        // Row 3
+        { id: 18, name: '藍鯨',   cat: 'soft',  anim: 'swim' },
+        { id: 19, name: '海豚',   cat: 'soft',  anim: 'swim' },
+        { id: 20, name: '雙髻鯊', cat: 'fish',  anim: 'swim' },
+        { id: 21, name: '大白鯊', cat: 'fish',  anim: 'swim' },
+        { id: 22, name: '獨角鯨', cat: 'soft',  anim: 'swim' },
+        { id: 23, name: '鬼蝠魟', cat: 'fish',  anim: 'swim' },
+        // Row 4
+        { id: 24, name: '海膽',   cat: 'shell', anim: 'sway' },
+        { id: 25, name: '海螺',   cat: 'shell', anim: 'sway' },
+        { id: 26, name: '海帶',   cat: 'plant', anim: 'sway' },
+        { id: 27, name: '綠珊瑚', cat: 'plant', anim: 'sway' },
+        { id: 28, name: '海葵',   cat: 'plant', anim: 'sway' },
+        { id: 29, name: '粉珊瑚', cat: 'plant', anim: 'sway' },
+        // Row 5
+        { id: 30, name: '海豹',   cat: 'soft',  anim: 'swim' },
+        { id: 31, name: '海獺',   cat: 'soft',  anim: 'swim' },
+        { id: 32, name: '飛魚',   cat: 'fish',  anim: 'swim' },
+        { id: 33, name: '獅子魚', cat: 'fish',  anim: 'swim' },
+        { id: 34, name: '鸚鵡螺', cat: 'shell', anim: 'swim' },
+        { id: 35, name: '鱟',     cat: 'shell', anim: 'sway' },
+      ];
+
+      // Ambient bubbles
+      const bgBubbles = document.getElementById('bgBubbles');
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 10 + Math.random() * 26;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.animationDuration = (9 + Math.random() * 10) + 's';
+        b.style.animationDelay = (-Math.random() * 15) + 's';
+        bgBubbles.appendChild(b);
+      }
+
+      const stage = document.getElementById('stage');
+      const stickerLayer = document.getElementById('stickerLayer');
+      const palette = document.getElementById('palette');
+      const tabs = document.getElementById('tabs');
+      const itemBar = document.getElementById('itemBar');
+      const countText = document.getElementById('countText');
+      const hintBadge = document.getElementById('hintBadge');
+      const toastEl = document.getElementById('toast');
+
+      let items = []; // { uid, id, x (0..1), y (0..1), scale, flip, z }
+      let selectedUid = null;
+      let animOn = true;
+      let currentCat = 'all';
+      let nextUid = 1;
+      let nextZ = 10;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function spritePos(id) {
+        const col = id % GRID;
+        const row = Math.floor(id / GRID);
+        return `${col * 20}% ${row * 20}%`;
+      }
+
+      function updateMeta() {
+        countText.textContent = `已放置 ${items.length} 隻`;
+        hintBadge.classList.toggle('hidden', items.length > 0);
+        itemBar.classList.toggle('show', selectedUid !== null);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, nextUid, nextZ }));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            items = data.items;
+            nextUid = data.nextUid || (items.length + 1);
+            nextZ = data.nextZ || 20;
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function renderPalette() {
+        palette.innerHTML = '';
+        const list = currentCat === 'all'
+          ? CREATURES
+          : CREATURES.filter(c => c.cat === currentCat);
+
+        list.forEach(c => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'sticker-card';
+          card.innerHTML = `
+            <div class="sticker-thumb" style="background-position:${spritePos(c.id)}"></div>
+            <div class="sticker-name">${c.name}</div>
+          `;
+          card.addEventListener('click', () => {
+            // Place near the middle of the tank with slight jitter
+            const x = 0.34 + Math.random() * 0.32;
+            const y = c.cat === 'plant' || c.cat === 'shell'
+              ? 0.56 + Math.random() * 0.16
+              : 0.30 + Math.random() * 0.28;
+            const item = addItem(c.id, x, y, c.cat === 'plant' ? 1.05 : 0.95, Math.random() > 0.5);
+            selectItem(item.uid);
+            showToast(`加入「${c.name}」`);
+          });
+          palette.appendChild(card);
+        });
+      }
+
+      function applyItemStyle(el, item) {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const size = 84;
+        const px = item.x * w - size / 2;
+        const py = item.y * h - size / 2;
+        el.style.zIndex = item.z;
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${item.flip ? -item.scale : item.scale}, ${item.scale})`;
+      }
+
+      function renderAllItems() {
+        stickerLayer.innerHTML = '';
+        items.forEach(item => {
+          const creature = CREATURES[item.id];
+          const el = document.createElement('div');
+          el.className = `placed ${creature.anim}${item.uid === selectedUid ? ' selected' : ''}`;
+          el.dataset.uid = String(item.uid);
+          el.style.setProperty('--dur', (2.6 + (item.uid % 5) * 0.35) + 's');
+          el.style.setProperty('--delay', (-(item.uid % 7) * 0.4) + 's');
+
+          const inner = document.createElement('div');
+          inner.className = 'placed-inner';
+          inner.style.backgroundPosition = spritePos(item.id);
+          el.appendChild(inner);
+
+          applyItemStyle(el, item);
+          bindDrag(el, item);
+          stickerLayer.appendChild(el);
+        });
+        updateMeta();
+      }
+
+      function addItem(id, x, y, scale = 1, flip = false) {
+        const item = {
+          uid: nextUid++,
+          id,
+          x: Math.max(0.12, Math.min(0.88, x)),
+          y: Math.max(0.14, Math.min(0.86, y)),
+          scale,
+          flip,
+          z: nextZ++,
+        };
+        items.push(item);
+        saveState();
+        renderAllItems();
+        return item;
+      }
+
+      function selectItem(uid) {
+        selectedUid = uid;
+        stickerLayer.querySelectorAll('.placed').forEach(el => {
+          el.classList.toggle('selected', Number(el.dataset.uid) === uid);
+        });
+        updateMeta();
+      }
+
+      function getSelected() {
+        return items.find(it => it.uid === selectedUid) || null;
+      }
+
+      function bindDrag(el, item) {
+        let dragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          selectItem(item.uid);
+          dragging = true;
+          el.setPointerCapture(e.pointerId);
+          const rect = stage.getBoundingClientRect();
+          offsetX = (e.clientX - rect.left) - item.x * rect.width;
+          offsetY = (e.clientY - rect.top) - item.y * rect.height;
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rect = stage.getBoundingClientRect();
+          item.x = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left - offsetX) / rect.width));
+          item.y = Math.max(0.08, Math.min(0.92, (e.clientY - rect.top - offsetY) / rect.height));
+          applyItemStyle(el, item);
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          saveState();
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      }
+
+      // Tap empty stage to deselect
+      stage.addEventListener('pointerdown', () => {
+        if (selectedUid !== null) selectItem(null);
+      });
+
+      // Tabs
+      tabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab');
+        if (!btn) return;
+        currentCat = btn.dataset.cat;
+        tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
+        renderPalette();
+      });
+
+      // Selected item controls
+      document.getElementById('btnSmaller').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        it.scale = Math.max(0.45, +(it.scale - 0.15).toFixed(2));
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnBigger').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        it.scale = Math.min(2.1, +(it.scale + 0.15).toFixed(2));
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnFlip').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        it.flip = !it.flip;
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnUp').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        it.z = nextZ++;
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnDown').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        const minZ = Math.min(...items.map(i => i.z));
+        it.z = minZ - 1;
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnDel').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectedUid === null) return;
+        items = items.filter(i => i.uid !== selectedUid);
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+        showToast('已移除貼紙');
+      });
+
+      // Top actions
+      function populateRandom() {
+        items = [];
+        const presets = [
+          { id: 26, x: 0.25, y: 0.62, s: 1.05, f: false },
+          { id: 29, x: 0.72, y: 0.63, s: 0.95, f: true },
+          { id: 14, x: 0.48, y: 0.70, s: 0.90, f: false },
+          { id: 5,  x: 0.36, y: 0.69, s: 0.80, f: false },
+          { id: 0,  x: 0.36, y: 0.44, s: 0.95, f: false },
+          { id: 1,  x: 0.60, y: 0.42, s: 0.90, f: true },
+          { id: 8,  x: 0.50, y: 0.28, s: 0.95, f: false },
+          { id: 9,  x: 0.64, y: 0.54, s: 0.95, f: false },
+        ];
+        presets.forEach(p => {
+          items.push({ uid: nextUid++, id: p.id, x: p.x, y: p.y, scale: p.s, flip: p.f, z: nextZ++ });
+        });
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+      }
+
+      document.getElementById('btnRandom').addEventListener('click', () => {
+        items = [];
+        const pool = [...CREATURES].sort(() => Math.random() - 0.5).slice(0, 9);
+        pool.forEach(c => {
+          const isBottom = c.cat === 'plant' || c.cat === 'shell';
+          items.push({
+            uid: nextUid++,
+            id: c.id,
+            x: 0.24 + Math.random() * 0.52,
+            y: isBottom ? 0.56 + Math.random() * 0.18 : 0.26 + Math.random() * 0.30,
+            scale: 0.78 + Math.random() * 0.38,
+            flip: Math.random() > 0.5,
+            z: nextZ++,
+          });
+        });
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+        showToast('已隨機佈置 9 隻生物！');
+      });
+
+      const btnAnim = document.getElementById('btnAnim');
+      btnAnim.addEventListener('click', () => {
+        animOn = !animOn;
+        stage.classList.toggle('anim-on', animOn);
+        btnAnim.classList.toggle('active', animOn);
+        showToast(animOn ? '動畫已開啟' : '動畫已暫停');
+      });
+
+      document.getElementById('btnClear').addEventListener('click', () => {
+        if (items.length === 0) return;
+        if (!confirm('確定要清空水族箱裡的所有貼紙嗎？')) return;
+        items = [];
+        selectedUid = null;
+        saveState();
+        renderAllItems();
+        showToast('水族箱已清空');
+      });
+
+      document.getElementById('btnSave').addEventListener('click', async () => {
+        try {
+          const size = 1000;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Soft ocean gradient backdrop
+          const grad = ctx.createLinearGradient(0, 0, 0, size);
+          grad.addColorStop(0, '#e0f7ff');
+          grad.addColorStop(0.55, '#a7e3f5');
+          grad.addColorStop(1, '#4eaed1');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          const loadImg = (src) => new Promise((res, rej) => {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.onerror = rej;
+            img.src = src;
+          });
+
+          const [bgImg, spriteImg] = await Promise.all([
+            loadImg('./bg.png'),
+            loadImg('./fish.png'),
+          ]);
+          ctx.drawImage(bgImg, 0, 0, size, size);
+
+          const cellW = spriteImg.naturalWidth / GRID;
+          const cellH = spriteImg.naturalHeight / GRID;
+          const baseStickerSize = (84 / stage.clientWidth) * size;
+
+          const sorted = [...items].sort((a, b) => a.z - b.z);
+          sorted.forEach(it => {
+            const col = it.id % GRID;
+            const row = Math.floor(it.id / GRID);
+            const drawSize = baseStickerSize * it.scale;
+            ctx.save();
+            ctx.translate(it.x * size, it.y * size);
+            if (it.flip) ctx.scale(-1, 1);
+            ctx.drawImage(
+              spriteImg,
+              col * cellW, row * cellH, cellW, cellH,
+              -drawSize / 2, -drawSize / 2, drawSize, drawSize
+            );
+            ctx.restore();
+          });
+
+          const link = document.createElement('a');
+          link.download = 'my-aquarium.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('已儲存水族箱圖片！');
+        } catch (err) {
+          showToast('儲存失敗，請稍後再試');
+        }
+      });
+
+      // Re-position on resize / orientation change
+      window.addEventListener('resize', () => {
+        stickerLayer.querySelectorAll('.placed').forEach(el => {
+          const it = items.find(i => i.uid === Number(el.dataset.uid));
+          if (it) applyItemStyle(el, it);
+        });
+      });
+
+      // Init
+      renderPalette();
+      if (!loadState()) {
+        populateRandom();
+      } else {
+        renderAllItems();
+      }
+    })();
+  </script>
+</body>
+</html>
