@@ -9,7 +9,7 @@
       --bg-top: #e0f7ff;
       --bg-mid: #a7e3f5;
       --bg-bot: #4eaed1;
-      --panel-bg: rgba(255, 255, 255, 0.88);
+      --panel-bg: rgba(255, 255, 255, 0.9);
       --panel-border: rgba(255, 255, 255, 0.95);
       --accent: #0284c7;
       --accent-hover: #0369a1;
@@ -36,40 +36,16 @@
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
     }
 
-    /* Ambient floating bubbles */
-    .bg-bubbles {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-    .bubble {
-      position: absolute;
-      bottom: -40px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(255,255,255,0.2));
-      border: 1px solid rgba(255,255,255,0.55);
-      animation: rise linear infinite;
-    }
-    @keyframes rise {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      15% { opacity: 0.7; }
-      85% { opacity: 0.5; }
-      100% { transform: translateY(-110vh) translateX(18px); opacity: 0; }
-    }
-
     .app {
       position: relative;
-      z-index: 1;
       display: flex;
       flex-direction: column;
       width: 100%;
       height: 100%;
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 10px);
-      gap: 8px;
+      padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 8px);
+      gap: 6px;
     }
 
     /* Top bar */
@@ -81,10 +57,8 @@
       padding: 8px 12px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 18px;
+      border-radius: 16px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       flex-shrink: 0;
     }
 
@@ -121,8 +95,8 @@
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
       background: #e6f6fc;
@@ -131,12 +105,11 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: transform 0.12s ease, background 0.15s ease;
       white-space: nowrap;
       touch-action: manipulation;
     }
     .btn:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
     }
     .btn.primary {
       background: var(--accent);
@@ -149,12 +122,8 @@
       background: #ffe4ea;
       color: var(--danger);
     }
-    .btn.active {
-      background: #0ea5e9;
-      color: #fff;
-    }
 
-    /* Stage area */
+    /* Stage area - enlarged aquarium */
     .stage-wrap {
       position: relative;
       flex: 1;
@@ -162,15 +131,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      padding: 0;
     }
 
     .stage {
       position: relative;
-      width: min(100%, 580px, 60vh);
+      width: min(100%, 760px, 70vh);
       aspect-ratio: 1 / 1;
-      border-radius: 26px;
-      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 70%, rgba(255,255,255,0) 100%);
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.06) 72%, rgba(255,255,255,0) 100%);
       overflow: hidden;
       touch-action: none;
     }
@@ -182,7 +151,7 @@
       height: 100%;
       object-fit: contain;
       pointer-events: none;
-      filter: drop-shadow(0 18px 26px rgba(6, 62, 92, 0.24));
+      filter: drop-shadow(0 14px 22px rgba(6, 62, 92, 0.22));
     }
 
     .sticker-layer {
@@ -193,10 +162,10 @@
 
     .hint-badge {
       position: absolute;
-      top: 12px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 59, 82, 0.72);
+      background: rgba(15, 59, 82, 0.76);
       color: #fff;
       font-size: 13px;
       font-weight: 600;
@@ -204,23 +173,21 @@
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
-      transition: opacity 0.3s ease;
     }
     .hint-badge.hidden {
-      opacity: 0;
+      display: none;
     }
 
-    /* Placed sticker */
+    /* Placed sticker (static, no animation) */
     .placed {
       position: absolute;
       left: 0;
       top: 0;
-      width: 84px;
-      height: 84px;
+      width: 92px;
+      height: 92px;
       transform-origin: center center;
       cursor: grab;
       touch-action: none;
-      will-change: transform;
     }
     .placed:active {
       cursor: grabbing;
@@ -231,37 +198,16 @@
       background-image: url('./fish.png');
       background-size: 600% 600%;
       background-repeat: no-repeat;
-      filter: drop-shadow(0 6px 8px rgba(4, 48, 72, 0.28));
-      transition: filter 0.15s ease;
+      filter: drop-shadow(0 4px 6px rgba(4, 48, 72, 0.24));
     }
     .placed.selected::after {
       content: "";
       position: absolute;
       inset: -4px;
       border: 2.5px dashed #0284c7;
-      border-radius: 16px;
+      border-radius: 14px;
       background: rgba(14, 165, 233, 0.08);
       pointer-events: none;
-    }
-    .placed.selected .placed-inner {
-      filter: drop-shadow(0 8px 12px rgba(2, 132, 199, 0.4));
-    }
-
-    /* Gentle animations */
-    .anim-on .placed.swim .placed-inner {
-      animation: swimFloat var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite;
-    }
-    .anim-on .placed.sway .placed-inner {
-      animation: gentleSway var(--dur, 3.8s) ease-in-out var(--delay, 0s) infinite;
-      transform-origin: center bottom;
-    }
-    @keyframes swimFloat {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-7px) rotate(2deg); }
-    }
-    @keyframes gentleSway {
-      0%, 100% { transform: rotate(-3deg); }
-      50% { transform: rotate(3deg); }
     }
 
     /* Selected item toolbar */
@@ -272,21 +218,25 @@
       transform: translateX(-50%);
       display: none;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.94);
+      gap: 4px;
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid #fff;
       border-radius: 999px;
-      box-shadow: 0 8px 22px rgba(8, 72, 108, 0.22);
+      box-shadow: 0 8px 22px rgba(8, 72, 108, 0.24);
       z-index: 999;
       white-space: nowrap;
+      max-width: 98%;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .item-bar::-webkit-scrollbar { display: none; }
     .item-bar.show {
       display: flex;
     }
     .item-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border: none;
       border-radius: 50%;
       background: #e6f6fc;
@@ -298,6 +248,7 @@
       justify-content: center;
       cursor: pointer;
       touch-action: manipulation;
+      flex-shrink: 0;
     }
     .item-btn:active {
       transform: scale(0.9);
@@ -311,15 +262,13 @@
     .tray {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      border-radius: 22px;
+      border-radius: 20px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 8px 10px 10px;
+      padding: 6px 10px 8px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .tabs {
@@ -327,13 +276,12 @@
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding-bottom: 2px;
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
       border: none;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       font-size: 13px;
       font-weight: 700;
       background: #e7f6fc;
@@ -352,7 +300,7 @@
       gap: 8px;
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 2px 2px 6px;
+      padding: 2px 2px 4px;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
     }
@@ -365,31 +313,26 @@
     }
 
     .sticker-card {
-      flex: 0 0 68px;
-      height: 76px;
-      border-radius: 16px;
+      flex: 0 0 64px;
+      height: 70px;
+      border-radius: 14px;
       background: #f5fcff;
       border: 2px solid transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      padding: 3px;
       cursor: pointer;
       scroll-snap-align: start;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
       touch-action: manipulation;
-    }
-    .sticker-card:hover {
-      border-color: #7dd3fc;
-      background: #eefaff;
     }
     .sticker-card:active {
       transform: scale(0.92);
     }
     .sticker-thumb {
-      width: 50px;
-      height: 50px;
+      width: 46px;
+      height: 46px;
       background-image: url('./fish.png');
       background-size: 600% 600%;
       background-repeat: no-repeat;
@@ -407,9 +350,9 @@
     /* Toast */
     .toast {
       position: fixed;
-      top: 70px;
+      top: 66px;
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
+      transform: translateX(-50%);
       background: rgba(15, 59, 82, 0.9);
       color: #fff;
       font-size: 14px;
@@ -418,21 +361,17 @@
       border-radius: 999px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 2000;
       white-space: nowrap;
     }
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
 
-    /* Desktop enhancements */
     @media (min-width: 720px) {
-      .brand-text h1 { font-size: 19px; }
-      .btn { padding: 9px 14px; font-size: 14px; }
-      .sticker-card { flex: 0 0 76px; height: 84px; }
-      .sticker-thumb { width: 56px; height: 56px; }
+      .brand-text h1 { font-size: 18px; }
+      .sticker-card { flex: 0 0 72px; height: 78px; }
+      .sticker-thumb { width: 52px; height: 52px; }
     }
     @media (max-width: 420px) {
       .btn-label { display: none; }
@@ -441,8 +380,6 @@
   </style>
 </head>
 <body>
-  <div class="bg-bubbles" id="bgBubbles"></div>
-
   <div class="app">
     <header class="topbar">
       <div class="brand">
@@ -454,21 +391,22 @@
       </div>
       <div class="actions">
         <button class="btn" id="btnRandom" title="隨機佈置"><span>🎲</span><span class="btn-label">隨機</span></button>
-        <button class="btn active" id="btnAnim" title="游動動畫"><span>✨</span><span class="btn-label">動畫</span></button>
-        <button class="btn primary" id="btnSave" title="下載圖片"><span>📸</span><span class="btn-label">儲存</span></button>
+        <button class="btn primary" id="btnSave" title="下載完成圖"><span>📸</span><span class="btn-label">下載</span></button>
         <button class="btn danger" id="btnClear" title="清空"><span>🗑</span><span class="btn-label">清空</span></button>
       </div>
     </header>
 
     <main class="stage-wrap">
-      <div class="stage anim-on" id="stage">
+      <div class="stage" id="stage">
         <img class="aquarium-bg" id="aquariumBg" src="./bg.png" alt="等距海底世界水族箱" draggable="false">
         <div class="sticker-layer" id="stickerLayer"></div>
-        <div class="hint-badge" id="hintBadge">點選下方生物放入水族箱 🫧</div>
+        <div class="hint-badge" id="hintBadge">點選下方生物放入水族箱</div>
 
         <div class="item-bar" id="itemBar">
           <button class="item-btn" id="btnSmaller" title="縮小">－</button>
           <button class="item-btn" id="btnBigger" title="放大">＋</button>
+          <button class="item-btn" id="btnRotL" title="向左旋轉">↺</button>
+          <button class="item-btn" id="btnRotR" title="向右旋轉">↻</button>
           <button class="item-btn" id="btnFlip" title="左右翻轉">⇄</button>
           <button class="item-btn" id="btnUp" title="移到上層">▲</button>
           <button class="item-btn" id="btnDown" title="移到下層">▼</button>
@@ -493,68 +431,54 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'fish_sticker_game_v1';
+      const STORAGE_KEY = 'fish_sticker_game_v2';
       const GRID = 6;
+      const BASE_SIZE = 92;
 
-      // 6x6 sprite definitions matching fish.png row-by-row
       const CREATURES = [
         // Row 0
-        { id: 0,  name: '小丑魚', cat: 'fish',  anim: 'swim' },
-        { id: 1,  name: '藍倒吊', cat: 'fish',  anim: 'swim' },
-        { id: 2,  name: '河豚',   cat: 'fish',  anim: 'swim' },
-        { id: 3,  name: '海馬',   cat: 'fish',  anim: 'swim' },
-        { id: 4,  name: '海星',   cat: 'shell', anim: 'sway' },
-        { id: 5,  name: '螃蟹',   cat: 'shell', anim: 'sway' },
+        { id: 0,  name: '小丑魚', cat: 'fish' },
+        { id: 1,  name: '藍倒吊', cat: 'fish' },
+        { id: 2,  name: '河豚',   cat: 'fish' },
+        { id: 3,  name: '海馬',   cat: 'fish' },
+        { id: 4,  name: '海星',   cat: 'shell' },
+        { id: 5,  name: '螃蟹',   cat: 'shell' },
         // Row 1
-        { id: 6,  name: '章魚',   cat: 'soft',  anim: 'swim' },
-        { id: 7,  name: '烏賊',   cat: 'soft',  anim: 'swim' },
-        { id: 8,  name: '水母',   cat: 'soft',  anim: 'swim' },
-        { id: 9,  name: '海龜',   cat: 'soft',  anim: 'swim' },
-        { id: 10, name: '魟魚',   cat: 'fish',  anim: 'swim' },
-        { id: 11, name: '龍蝦',   cat: 'shell', anim: 'sway' },
+        { id: 6,  name: '章魚',   cat: 'soft' },
+        { id: 7,  name: '烏賊',   cat: 'soft' },
+        { id: 8,  name: '水母',   cat: 'soft' },
+        { id: 9,  name: '海龜',   cat: 'soft' },
+        { id: 10, name: '魟魚',   cat: 'fish' },
+        { id: 11, name: '龍蝦',   cat: 'shell' },
         // Row 2
-        { id: 12, name: '寄居蟹', cat: 'shell', anim: 'sway' },
-        { id: 13, name: '海蝸牛', cat: 'shell', anim: 'sway' },
-        { id: 14, name: '珍珠貝', cat: 'shell', anim: 'sway' },
-        { id: 15, name: '鮮蝦',   cat: 'shell', anim: 'swim' },
-        { id: 16, name: '花園鰻', cat: 'fish',  anim: 'sway' },
-        { id: 17, name: '燈籠魚', cat: 'fish',  anim: 'swim' },
+        { id: 12, name: '寄居蟹', cat: 'shell' },
+        { id: 13, name: '海蝸牛', cat: 'shell' },
+        { id: 14, name: '珍珠貝', cat: 'shell' },
+        { id: 15, name: '鮮蝦',   cat: 'shell' },
+        { id: 16, name: '花園鰻', cat: 'fish' },
+        { id: 17, name: '燈籠魚', cat: 'fish' },
         // Row 3
-        { id: 18, name: '藍鯨',   cat: 'soft',  anim: 'swim' },
-        { id: 19, name: '海豚',   cat: 'soft',  anim: 'swim' },
-        { id: 20, name: '雙髻鯊', cat: 'fish',  anim: 'swim' },
-        { id: 21, name: '大白鯊', cat: 'fish',  anim: 'swim' },
-        { id: 22, name: '獨角鯨', cat: 'soft',  anim: 'swim' },
-        { id: 23, name: '鬼蝠魟', cat: 'fish',  anim: 'swim' },
+        { id: 18, name: '藍鯨',   cat: 'soft' },
+        { id: 19, name: '海豚',   cat: 'soft' },
+        { id: 20, name: '雙髻鯊', cat: 'fish' },
+        { id: 21, name: '大白鯊', cat: 'fish' },
+        { id: 22, name: '獨角鯨', cat: 'soft' },
+        { id: 23, name: '鬼蝠魟', cat: 'fish' },
         // Row 4
-        { id: 24, name: '海膽',   cat: 'shell', anim: 'sway' },
-        { id: 25, name: '海螺',   cat: 'shell', anim: 'sway' },
-        { id: 26, name: '海帶',   cat: 'plant', anim: 'sway' },
-        { id: 27, name: '綠珊瑚', cat: 'plant', anim: 'sway' },
-        { id: 28, name: '海葵',   cat: 'plant', anim: 'sway' },
-        { id: 29, name: '粉珊瑚', cat: 'plant', anim: 'sway' },
+        { id: 24, name: '海膽',   cat: 'shell' },
+        { id: 25, name: '海螺',   cat: 'shell' },
+        { id: 26, name: '海帶',   cat: 'plant' },
+        { id: 27, name: '綠珊瑚', cat: 'plant' },
+        { id: 28, name: '海葵',   cat: 'plant' },
+        { id: 29, name: '粉珊瑚', cat: 'plant' },
         // Row 5
-        { id: 30, name: '海豹',   cat: 'soft',  anim: 'swim' },
-        { id: 31, name: '海獺',   cat: 'soft',  anim: 'swim' },
-        { id: 32, name: '飛魚',   cat: 'fish',  anim: 'swim' },
-        { id: 33, name: '獅子魚', cat: 'fish',  anim: 'swim' },
-        { id: 34, name: '鸚鵡螺', cat: 'shell', anim: 'swim' },
-        { id: 35, name: '鱟',     cat: 'shell', anim: 'sway' },
+        { id: 30, name: '海豹',   cat: 'soft' },
+        { id: 31, name: '海獺',   cat: 'soft' },
+        { id: 32, name: '飛魚',   cat: 'fish' },
+        { id: 33, name: '獅子魚', cat: 'fish' },
+        { id: 34, name: '鸚鵡螺', cat: 'shell' },
+        { id: 35, name: '鱟',     cat: 'shell' },
       ];
-
-      // Ambient bubbles
-      const bgBubbles = document.getElementById('bgBubbles');
-      for (let i = 0; i < 16; i++) {
-        const b = document.createElement('div');
-        b.className = 'bubble';
-        const size = 10 + Math.random() * 26;
-        b.style.width = size + 'px';
-        b.style.height = size + 'px';
-        b.style.left = Math.random() * 100 + '%';
-        b.style.animationDuration = (9 + Math.random() * 10) + 's';
-        b.style.animationDelay = (-Math.random() * 15) + 's';
-        bgBubbles.appendChild(b);
-      }
 
       const stage = document.getElementById('stage');
       const stickerLayer = document.getElementById('stickerLayer');
@@ -565,9 +489,8 @@
       const hintBadge = document.getElementById('hintBadge');
       const toastEl = document.getElementById('toast');
 
-      let items = []; // { uid, id, x (0..1), y (0..1), scale, flip, z }
+      let items = []; // { uid, id, x, y, scale, flip, rot, z }
       let selectedUid = null;
-      let animOn = true;
       let currentCat = 'all';
       let nextUid = 1;
       let nextZ = 10;
@@ -577,7 +500,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
       }
 
       function spritePos(id) {
@@ -604,7 +527,7 @@
           if (!raw) return false;
           const data = JSON.parse(raw);
           if (Array.isArray(data.items) && data.items.length > 0) {
-            items = data.items;
+            items = data.items.map(it => ({ ...it, rot: typeof it.rot === 'number' ? it.rot : 0 }));
             nextUid = data.nextUid || (items.length + 1);
             nextZ = data.nextZ || 20;
             return true;
@@ -628,12 +551,11 @@
             <div class="sticker-name">${c.name}</div>
           `;
           card.addEventListener('click', () => {
-            // Place near the middle of the tank with slight jitter
             const x = 0.34 + Math.random() * 0.32;
             const y = c.cat === 'plant' || c.cat === 'shell'
               ? 0.56 + Math.random() * 0.16
               : 0.30 + Math.random() * 0.28;
-            const item = addItem(c.id, x, y, c.cat === 'plant' ? 1.05 : 0.95, Math.random() > 0.5);
+            const item = addItem(c.id, x, y, c.cat === 'plant' ? 1.05 : 0.95, Math.random() > 0.5, 0);
             selectItem(item.uid);
             showToast(`加入「${c.name}」`);
           });
@@ -644,22 +566,20 @@
       function applyItemStyle(el, item) {
         const w = stage.clientWidth;
         const h = stage.clientHeight;
-        const size = 84;
-        const px = item.x * w - size / 2;
-        const py = item.y * h - size / 2;
+        const px = item.x * w - BASE_SIZE / 2;
+        const py = item.y * h - BASE_SIZE / 2;
+        const rot = item.rot || 0;
+        const sx = item.flip ? -item.scale : item.scale;
         el.style.zIndex = item.z;
-        el.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${item.flip ? -item.scale : item.scale}, ${item.scale})`;
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${rot}deg) scale(${sx}, ${item.scale})`;
       }
 
       function renderAllItems() {
         stickerLayer.innerHTML = '';
         items.forEach(item => {
-          const creature = CREATURES[item.id];
           const el = document.createElement('div');
-          el.className = `placed ${creature.anim}${item.uid === selectedUid ? ' selected' : ''}`;
+          el.className = `placed${item.uid === selectedUid ? ' selected' : ''}`;
           el.dataset.uid = String(item.uid);
-          el.style.setProperty('--dur', (2.6 + (item.uid % 5) * 0.35) + 's');
-          el.style.setProperty('--delay', (-(item.uid % 7) * 0.4) + 's');
 
           const inner = document.createElement('div');
           inner.className = 'placed-inner';
@@ -673,14 +593,15 @@
         updateMeta();
       }
 
-      function addItem(id, x, y, scale = 1, flip = false) {
+      function addItem(id, x, y, scale = 1, flip = false, rot = 0) {
         const item = {
           uid: nextUid++,
           id,
-          x: Math.max(0.12, Math.min(0.88, x)),
-          y: Math.max(0.14, Math.min(0.86, y)),
+          x: Math.max(0.10, Math.min(0.90, x)),
+          y: Math.max(0.12, Math.min(0.88, y)),
           scale,
           flip,
+          rot,
           z: nextZ++,
         };
         items.push(item);
@@ -719,8 +640,8 @@
         el.addEventListener('pointermove', (e) => {
           if (!dragging) return;
           const rect = stage.getBoundingClientRect();
-          item.x = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left - offsetX) / rect.width));
-          item.y = Math.max(0.08, Math.min(0.92, (e.clientY - rect.top - offsetY) / rect.height));
+          item.x = Math.max(0.06, Math.min(0.94, (e.clientX - rect.left - offsetX) / rect.width));
+          item.y = Math.max(0.06, Math.min(0.94, (e.clientY - rect.top - offsetY) / rect.height));
           applyItemStyle(el, item);
         });
 
@@ -733,12 +654,10 @@
         el.addEventListener('pointercancel', endDrag);
       }
 
-      // Tap empty stage to deselect
       stage.addEventListener('pointerdown', () => {
         if (selectedUid !== null) selectItem(null);
       });
 
-      // Tabs
       tabs.addEventListener('click', (e) => {
         const btn = e.target.closest('.tab');
         if (!btn) return;
@@ -747,12 +666,12 @@
         renderPalette();
       });
 
-      // Selected item controls
+      // Item controls: scale, rotate, flip, layer, delete
       document.getElementById('btnSmaller').addEventListener('click', (e) => {
         e.stopPropagation();
         const it = getSelected();
         if (!it) return;
-        it.scale = Math.max(0.45, +(it.scale - 0.15).toFixed(2));
+        it.scale = Math.max(0.4, +(it.scale - 0.15).toFixed(2));
         renderAllItems();
         saveState();
       });
@@ -760,7 +679,23 @@
         e.stopPropagation();
         const it = getSelected();
         if (!it) return;
-        it.scale = Math.min(2.1, +(it.scale + 0.15).toFixed(2));
+        it.scale = Math.min(2.4, +(it.scale + 0.15).toFixed(2));
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnRotL').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        it.rot = ((it.rot || 0) - 15) % 360;
+        renderAllItems();
+        saveState();
+      });
+      document.getElementById('btnRotR').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const it = getSelected();
+        if (!it) return;
+        it.rot = ((it.rot || 0) + 15) % 360;
         renderAllItems();
         saveState();
       });
@@ -799,21 +734,20 @@
         showToast('已移除貼紙');
       });
 
-      // Top actions
       function populateRandom() {
         items = [];
         const presets = [
-          { id: 26, x: 0.25, y: 0.62, s: 1.05, f: false },
-          { id: 29, x: 0.72, y: 0.63, s: 0.95, f: true },
-          { id: 14, x: 0.48, y: 0.70, s: 0.90, f: false },
-          { id: 5,  x: 0.36, y: 0.69, s: 0.80, f: false },
-          { id: 0,  x: 0.36, y: 0.44, s: 0.95, f: false },
-          { id: 1,  x: 0.60, y: 0.42, s: 0.90, f: true },
-          { id: 8,  x: 0.50, y: 0.28, s: 0.95, f: false },
-          { id: 9,  x: 0.64, y: 0.54, s: 0.95, f: false },
+          { id: 26, x: 0.25, y: 0.62, s: 1.05, f: false, r: 0 },
+          { id: 29, x: 0.72, y: 0.63, s: 0.95, f: true,  r: 0 },
+          { id: 14, x: 0.48, y: 0.70, s: 0.90, f: false, r: 0 },
+          { id: 5,  x: 0.36, y: 0.69, s: 0.80, f: false, r: 0 },
+          { id: 0,  x: 0.36, y: 0.44, s: 0.95, f: false, r: 0 },
+          { id: 1,  x: 0.60, y: 0.42, s: 0.90, f: true,  r: 0 },
+          { id: 8,  x: 0.50, y: 0.28, s: 0.95, f: false, r: 0 },
+          { id: 9,  x: 0.64, y: 0.54, s: 0.95, f: false, r: 0 },
         ];
         presets.forEach(p => {
-          items.push({ uid: nextUid++, id: p.id, x: p.x, y: p.y, scale: p.s, flip: p.f, z: nextZ++ });
+          items.push({ uid: nextUid++, id: p.id, x: p.x, y: p.y, scale: p.s, flip: p.f, rot: p.r, z: nextZ++ });
         });
         selectedUid = null;
         saveState();
@@ -832,6 +766,7 @@
             y: isBottom ? 0.56 + Math.random() * 0.18 : 0.26 + Math.random() * 0.30,
             scale: 0.78 + Math.random() * 0.38,
             flip: Math.random() > 0.5,
+            rot: 0,
             z: nextZ++,
           });
         });
@@ -839,14 +774,6 @@
         saveState();
         renderAllItems();
         showToast('已隨機佈置 9 隻生物！');
-      });
-
-      const btnAnim = document.getElementById('btnAnim');
-      btnAnim.addEventListener('click', () => {
-        animOn = !animOn;
-        stage.classList.toggle('anim-on', animOn);
-        btnAnim.classList.toggle('active', animOn);
-        showToast(animOn ? '動畫已開啟' : '動畫已暫停');
       });
 
       document.getElementById('btnClear').addEventListener('click', () => {
@@ -859,15 +786,15 @@
         showToast('水族箱已清空');
       });
 
+      // Download full aquarium + stickers image
       document.getElementById('btnSave').addEventListener('click', async () => {
         try {
-          const size = 1000;
+          const size = 1200;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
 
-          // Soft ocean gradient backdrop
           const grad = ctx.createLinearGradient(0, 0, 0, size);
           grad.addColorStop(0, '#e0f7ff');
           grad.addColorStop(0.55, '#a7e3f5');
@@ -890,7 +817,7 @@
 
           const cellW = spriteImg.naturalWidth / GRID;
           const cellH = spriteImg.naturalHeight / GRID;
-          const baseStickerSize = (84 / stage.clientWidth) * size;
+          const baseStickerSize = (BASE_SIZE / stage.clientWidth) * size;
 
           const sorted = [...items].sort((a, b) => a.z - b.z);
           sorted.forEach(it => {
@@ -899,6 +826,7 @@
             const drawSize = baseStickerSize * it.scale;
             ctx.save();
             ctx.translate(it.x * size, it.y * size);
+            if (it.rot) ctx.rotate((it.rot * Math.PI) / 180);
             if (it.flip) ctx.scale(-1, 1);
             ctx.drawImage(
               spriteImg,
@@ -912,13 +840,12 @@
           link.download = 'my-aquarium.png';
           link.href = canvas.toDataURL('image/png');
           link.click();
-          showToast('已儲存水族箱圖片！');
+          showToast('已下載完成圖！');
         } catch (err) {
-          showToast('儲存失敗，請稍後再試');
+          showToast('下載失敗，請稍後再試');
         }
       });
 
-      // Re-position on resize / orientation change
       window.addEventListener('resize', () => {
         stickerLayer.querySelectorAll('.placed').forEach(el => {
           const it = items.find(i => i.uid === Number(el.dataset.uid));
@@ -926,7 +853,6 @@
         });
       });
 
-      // Init
       renderPalette();
       if (!loadState()) {
         populateRandom();
