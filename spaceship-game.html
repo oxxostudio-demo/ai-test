@@ -1558,9 +1558,9 @@
       ctx.restore();
     }
 
-    // Enemies (flipped horizontally to face LEFT, x1.5 larger)
+    // Enemies (facing LEFT, x1.5 larger)
     for (const e of state.enemies) {
-      drawSprite(ctx, e.col, e.row, e.x, e.y, e.r * 3.0, e.r * 3.0, true);
+      drawSprite(ctx, e.col, e.row, e.x, e.y, e.r * 3.0, e.r * 3.0, false);
       if (e.hp < e.maxHp) {
         const bw = 48;
         ctx.fillStyle = '#000';
@@ -1570,10 +1570,10 @@
       }
     }
 
-    // Boss (flipped horizontally to face LEFT, x2 larger)
+    // Boss (facing LEFT, x2 larger)
     if (state.boss) {
       const b = state.boss;
-      drawSprite(ctx, b.col, b.row, b.x, b.y, 276, 276, true);
+      drawSprite(ctx, b.col, b.row, b.x, b.y, 276, 276, false);
     }
 
     // Player bullets
