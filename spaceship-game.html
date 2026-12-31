@@ -168,6 +168,43 @@
     transition: width 0.08s linear;
   }
 
+  /* Virtual Joystick (Bottom-Left) */
+  #joystick-wrap {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    width: 118px;
+    height: 118px;
+    z-index: 15;
+    pointer-events: auto;
+    touch-action: none;
+    display: none;
+  }
+
+  #joystick-base {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(10, 16, 36, 0.55);
+    border: 3px solid rgba(56, 189, 248, 0.7);
+    box-shadow: 0 0 0 2px #000, inset 0 0 18px rgba(56, 189, 248, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #joystick-knob {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.85);
+    border: 3px solid #e0f2fe;
+    box-shadow: 0 0 0 2px #000, 0 0 12px rgba(56, 189, 248, 0.6);
+    transform: translate(0, 0);
+    pointer-events: none;
+  }
+
   /* Touch / Action Controls */
   #touch-controls {
     position: fixed;
@@ -457,6 +494,13 @@
       <span id="boss-phase">1 / 1</span>
     </div>
     <div class="boss-bar"><div id="boss-hp-fill"></div></div>
+  </div>
+
+  <!-- Virtual Joystick (Bottom-Left) -->
+  <div id="joystick-wrap">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
   </div>
 
   <!-- Touch / Action Buttons -->
@@ -906,6 +950,7 @@
     showOverlay(null);
     document.getElementById('hud').style.display = 'flex';
     document.getElementById('touch-controls').style.display = 'flex';
+    document.getElementById('joystick-wrap').style.display = 'block';
     addFloatText(W / 2, H * 0.35, `STAGE ${st.stage}`, '#facc15', 24);
     updateHUD();
   }
@@ -1163,6 +1208,7 @@
       state.mode = 'end';
       document.getElementById('hud').style.display = 'none';
       document.getElementById('touch-controls').style.display = 'none';
+    document.getElementById('joystick-wrap').style.display = 'none';
       document.getElementById('boss-bar-wrap').style.display = 'none';
       document.getElementById('end-title').textContent = '十關全破！星際英雄！';
       document.getElementById('end-sub').textContent = '你成功擊敗了所有魔王與終焉無畏母艦！';
@@ -1211,6 +1257,7 @@
       state.mode = 'end';
       document.getElementById('hud').style.display = 'none';
       document.getElementById('touch-controls').style.display = 'none';
+    document.getElementById('joystick-wrap').style.display = 'none';
       document.getElementById('boss-bar-wrap').style.display = 'none';
       document.getElementById('end-title').textContent = '戰機墜毀';
       document.getElementById('end-sub').textContent = `止步於 STAGE ${state.stageIdx + 1}`;
@@ -1258,8 +1305,10 @@
     if (state.keys['ArrowDown'] || state.keys['KeyS']) dy += 1;
     if (state.keys['ArrowLeft'] || state.keys['KeyA']) dx -= 1;
     if (state.keys['ArrowRight'] || state.keys['KeyD']) dx += 1;
-
-    if (dx || dy) {
+    if (!dx && !dy && (Math.abs(state.joyX) > 0.08 || Math.abs(state.joyY) > 0.08)) {
+      state.player.x += state.joyX * ship.speed * dt;
+      state.player.y += state.joyY * ship.speed * dt;
+    } else if (dx || dy) {
       const len = Math.hypot(dx, dy);
       state.player.x += (dx / len) * ship.speed * dt;
       state.player.y += (dy / len) * ship.speed * dt;
@@ -1675,6 +1724,56 @@
   });
   window.addEventListener('keyup', e => { state.keys[e.code] = false; });
 
+  // Virtual Joystick (Bottom-Left)
+  const joyWrap = document.getElementById('joystick-wrap');
+  const joyKnob = document.getElementById('joystick-knob');
+  let joyPointerId = null;
+  state.joyX = 0;
+  state.joyY = 0;
+
+  function updateJoy(clientX, clientY) {
+    const rect = joyWrap.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let vx = clientX - cx;
+    let vy = clientY - cy;
+    const dist = Math.hypot(vx, vy);
+    if (dist > maxR) {
+      vx = (vx / dist) * maxR;
+      vy = (vy / dist) * maxR;
+    }
+    state.joyX = vx / maxR;
+    state.joyY = vy / maxR;
+    joyKnob.style.transform = `translate(${vx}px, ${vy}px)`;
+  }
+
+  function resetJoy() {
+    joyPointerId = null;
+    state.joyX = 0;
+    state.joyY = 0;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+
+  joyWrap.addEventListener('pointerdown', e => {
+    if (state.mode !== 'play') return;
+    e.stopPropagation();
+    joyPointerId = e.pointerId;
+    joyWrap.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyWrap.addEventListener('pointermove', e => {
+    if (e.pointerId !== joyPointerId) return;
+    e.stopPropagation();
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyWrap.addEventListener('pointerup', e => {
+    if (e.pointerId === joyPointerId) resetJoy();
+  });
+  joyWrap.addEventListener('pointercancel', e => {
+    if (e.pointerId === joyPointerId) resetJoy();
+  });
+
   function updatePointer(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     state.pointerX = clientX - rect.left;
@@ -1713,6 +1812,7 @@
     state.mode = 'start';
     document.getElementById('hud').style.display = 'none';
     document.getElementById('touch-controls').style.display = 'none';
+    document.getElementById('joystick-wrap').style.display = 'none';
     document.getElementById('boss-bar-wrap').style.display = 'none';
     renderAllShipCards();
     showOverlay('start-overlay');
